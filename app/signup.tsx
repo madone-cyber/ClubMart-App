@@ -1,0 +1,310 @@
+import { router } from "expo-router";
+import { useState } from "react";
+
+import {
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+} from "react-native";
+
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+
+import { auth, db } from "../firebase/firebaseConfig";
+
+export default function SignUpScreen() {
+  const [fullName, setFullName] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] =
+    useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSignUp() {
+    if (
+      !fullName.trim() ||
+      !studentId.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !password.trim() ||
+      !confirmPassword.trim()
+    ) {
+      Alert.alert(
+        "Incomplete Information",
+        "Please complete all fields."
+      );
+      return;
+    }
+
+    if (!email.includes("@")) {
+      Alert.alert(
+        "Invalid Email",
+        "Please enter a valid email address."
+      );
+      return;
+    }
+
+    if (password.length < 6) {
+      Alert.alert(
+        "Invalid Password",
+        "Password must contain at least 6 characters."
+      );
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Alert.alert(
+        "Password Error",
+        "Password and confirm password do not match."
+      );
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const userCredential =
+        await createUserWithEmailAndPassword(
+          auth,
+          email.trim().toLowerCase(),
+          password
+        );
+
+      const user = userCredential.user;
+
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        fullName: fullName.trim(),
+        studentId: studentId.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        role: "student",
+        createdAt: serverTimestamp(),
+      });
+
+      Alert.alert(
+        "Registration Successful",
+        "Your ClubMart account has been created.",
+        [
+          {
+            text: "Go to Login",
+            onPress: () => router.replace("/"),
+          },
+        ]
+      );
+    } catch (error: any) {
+      let message = "Unable to create the account.";
+
+      if (error.code === "auth/email-already-in-use") {
+        message =
+          "This email address is already registered.";
+      } else if (error.code === "auth/invalid-email") {
+        message = "The email address is invalid.";
+      } else if (error.code === "auth/weak-password") {
+        message =
+          "The password is too weak. Use at least 6 characters.";
+      } else if (
+        error.code === "auth/network-request-failed"
+      ) {
+        message =
+          "Network error. Please check your internet connection.";
+      }
+
+      Alert.alert("Registration Failed", message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={
+        Platform.OS === "ios" ? "padding" : undefined
+      }
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <Image
+          source={require("../assets/images/icon.png")}
+          style={styles.logoImage}
+          resizeMode="contain"
+        />
+
+        <Text style={styles.title}>Create Account</Text>
+
+        <Text style={styles.subtitle}>
+          Register as a ClubMart student user
+        </Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Full Name"
+          placeholderTextColor="#808080"
+          value={fullName}
+          onChangeText={setFullName}
+          editable={!loading}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Student ID"
+          placeholderTextColor="#808080"
+          value={studentId}
+          onChangeText={setStudentId}
+          autoCapitalize="none"
+          editable={!loading}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Student Email"
+          placeholderTextColor="#808080"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          editable={!loading}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Phone Number"
+          placeholderTextColor="#808080"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          editable={!loading}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Password"
+          placeholderTextColor="#808080"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+          editable={!loading}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Confirm Password"
+          placeholderTextColor="#808080"
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+          secureTextEntry
+          editable={!loading}
+        />
+
+        <TouchableOpacity
+          style={[
+            styles.signupButton,
+            loading && styles.disabledButton,
+          ]}
+          onPress={handleSignUp}
+          disabled={loading}
+        >
+          <Text style={styles.buttonText}>
+            {loading
+              ? "Creating Account..."
+              : "Create Account"}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          onPress={() => router.back()}
+          disabled={loading}
+        >
+          <Text style={styles.backLink}>
+            Already have an account? Login
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+
+  container: {
+    flexGrow: 1,
+    padding: 24,
+    paddingBottom: 40,
+    backgroundColor: "#eef1f5",
+  },
+
+  logoImage: {
+    width: 110,
+    height: 110,
+    alignSelf: "center",
+    marginTop: 15,
+    marginBottom: 8,
+  },
+
+  title: {
+    fontSize: 31,
+    fontWeight: "bold",
+    textAlign: "center",
+    color: "#172554",
+  },
+
+  subtitle: {
+    marginTop: 7,
+    marginBottom: 28,
+    fontSize: 15,
+    textAlign: "center",
+    color: "#555555",
+  },
+
+  input: {
+    color: "#000000",
+    height: 50,
+    marginBottom: 14,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: "#cccccc",
+    borderRadius: 9,
+    backgroundColor: "#ffffff",
+  },
+
+  signupButton: {
+    marginTop: 7,
+    padding: 15,
+    borderRadius: 9,
+    backgroundColor: "#172554",
+  },
+
+  disabledButton: {
+    opacity: 0.6,
+  },
+
+  buttonText: {
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+
+  backLink: {
+    marginTop: 22,
+    marginBottom: 30,
+    textAlign: "center",
+    color: "#172554",
+    textDecorationLine: "underline",
+  },
+});
