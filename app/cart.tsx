@@ -1,6 +1,6 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import {
-  Alert,
   FlatList,
   SafeAreaView,
   StyleSheet,
@@ -21,7 +21,7 @@ export default function CartScreen() {
   } = useCart();
 
   function handleClearCart() {
-    Alert.alert(
+    showAlert(
       "Clear Cart",
       "Are you sure you want to remove all items?",
       [

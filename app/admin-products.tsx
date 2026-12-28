@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { useEffect, useMemo, useState } from "react";
 
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Image,
   KeyboardAvoidingView,
@@ -90,7 +90,7 @@ export default function AdminProductsScreen() {
       (error) => {
         console.log("PRODUCT LIST ERROR:", error);
 
-        Alert.alert(
+        showAlert(
           "Database Error",
           "Unable to retrieve products."
         );
@@ -143,7 +143,7 @@ export default function AdminProductsScreen() {
       !price.trim() ||
       !stock.trim()
     ) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please complete all required fields."
       );
@@ -152,7 +152,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanName.length < 3) {
-      Alert.alert(
+      showAlert(
         "Invalid Product Name",
         "Product name must contain at least 3 characters."
       );
@@ -161,7 +161,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanName.length > 60) {
-      Alert.alert(
+      showAlert(
         "Product Name Too Long",
         "Product name cannot exceed 60 characters."
       );
@@ -170,7 +170,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanClub.length < 2) {
-      Alert.alert(
+      showAlert(
         "Invalid Club Name",
         "Club name must contain at least 2 characters."
       );
@@ -179,7 +179,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanClub.length > 60) {
-      Alert.alert(
+      showAlert(
         "Club Name Too Long",
         "Club name cannot exceed 60 characters."
       );
@@ -188,7 +188,7 @@ export default function AdminProductsScreen() {
     }
 
     if (!categories.includes(category)) {
-      Alert.alert(
+      showAlert(
         "Invalid Category",
         "Please select a valid product category."
       );
@@ -198,7 +198,7 @@ export default function AdminProductsScreen() {
 
 
     if (cleanDescription.length > 0 && cleanDescription.length > 300) {
-      Alert.alert(
+      showAlert(
         "Description Too Long",
         "Description cannot exceed 300 characters."
       );
@@ -212,7 +212,7 @@ export default function AdminProductsScreen() {
       Number.isNaN(numericPrice) ||
       numericPrice <= 0
     ) {
-      Alert.alert(
+      showAlert(
         "Invalid Price",
         "Price must be greater than RM 0."
       );
@@ -221,7 +221,7 @@ export default function AdminProductsScreen() {
     }
 
     if (numericPrice > 100000) {
-      Alert.alert(
+      showAlert(
         "Invalid Price",
         "The entered price is too high."
       );
@@ -235,7 +235,7 @@ export default function AdminProductsScreen() {
       Number.isNaN(numericStock) ||
       numericStock < 0
     ) {
-      Alert.alert(
+      showAlert(
         "Invalid Stock",
         "Stock cannot be negative."
       );
@@ -244,7 +244,7 @@ export default function AdminProductsScreen() {
     }
 
     if (!Number.isInteger(numericStock)) {
-      Alert.alert(
+      showAlert(
         "Invalid Stock",
         "Stock must be a whole number."
       );
@@ -253,7 +253,7 @@ export default function AdminProductsScreen() {
     }
 
     if (numericStock > 100000) {
-      Alert.alert(
+      showAlert(
         "Invalid Stock",
         "The entered stock quantity is too high."
       );
@@ -271,7 +271,7 @@ export default function AdminProductsScreen() {
     );
 
     if (duplicateProduct) {
-      Alert.alert(
+      showAlert(
         "Duplicate Product",
         "A product with the same name and club already exists."
       );
@@ -288,7 +288,7 @@ export default function AdminProductsScreen() {
         await ImagePicker.requestMediaLibraryPermissionsAsync();
 
       if (!permission.granted) {
-        Alert.alert(
+        showAlert(
           "Permission Required",
           "Please allow ClubMart to access your photos."
         );
@@ -320,7 +320,7 @@ export default function AdminProductsScreen() {
     } catch (error) {
       console.log("IMAGE PICKER ERROR:", error);
 
-      Alert.alert(
+      showAlert(
         "Image Selection Failed",
         "Unable to open or select an image."
       );
@@ -332,14 +332,16 @@ export default function AdminProductsScreen() {
   ) {
     const formData = new FormData();
 
-    formData.append(
-      "file",
-      {
+    if (Platform.OS === "web") {
+      const blob = await (await fetch(localUri)).blob();
+      formData.append("file", blob, selectedImageName);
+    } else {
+      formData.append("file", {
         uri: localUri,
         name: selectedImageName,
         type: selectedImageType,
-      } as any
-    );
+      } as any);
+    }
 
     formData.append(
       "upload_preset",
@@ -409,7 +411,7 @@ export default function AdminProductsScreen() {
           productData
         );
 
-        Alert.alert(
+        showAlert(
           "Product Updated",
           "The product has been updated successfully."
         );
@@ -419,7 +421,7 @@ export default function AdminProductsScreen() {
           createdAt: serverTimestamp(),
         });
 
-        Alert.alert(
+        showAlert(
           "Product Added",
           "The product has been added successfully."
         );
@@ -433,7 +435,7 @@ export default function AdminProductsScreen() {
         error?.message
       );
 
-      Alert.alert(
+      showAlert(
         "Operation Failed",
         error?.message ??
           "Unable to save the product."
@@ -463,7 +465,7 @@ export default function AdminProductsScreen() {
   }
 
   function handleDeleteProduct(product: Product) {
-    Alert.alert(
+    showAlert(
       "Delete Product",
       `Are you sure you want to delete "${product.name}"?`,
       [
@@ -486,7 +488,7 @@ export default function AdminProductsScreen() {
                 clearForm();
               }
 
-              Alert.alert(
+              showAlert(
                 "Product Deleted",
                 "The product has been deleted successfully."
               );
@@ -496,7 +498,7 @@ export default function AdminProductsScreen() {
                 error
               );
 
-              Alert.alert(
+              showAlert(
                 "Delete Failed",
                 "Unable to delete the product."
               );

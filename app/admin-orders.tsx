@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { useEffect, useState } from "react";
 
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   SafeAreaView,
   StyleSheet,
@@ -74,7 +74,7 @@ export default function AdminOrdersScreen() {
       (error) => {
         console.log("ADMIN ORDER ERROR:", error);
 
-        Alert.alert(
+        showAlert(
           "Error",
           "Unable to load orders."
         );
@@ -127,14 +127,14 @@ export default function AdminOrdersScreen() {
         }
       );
 
-      Alert.alert(
+      showAlert(
         "Order Updated",
         `Order status changed to ${newStatus}.`
       );
     } catch (error) {
       console.log("UPDATE STATUS ERROR:", error);
 
-      Alert.alert(
+      showAlert(
         "Update Failed",
         "Unable to update the order status."
       );
@@ -147,7 +147,7 @@ export default function AdminOrdersScreen() {
     orderId: string,
     newStatus: string
   ) {
-    Alert.alert(
+    showAlert(
       "Update Order",
       `Change this order to ${newStatus}?`,
       [

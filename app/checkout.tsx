@@ -1,7 +1,10 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  addDoc,
+  doc,
+  getDoc,
+  runTransaction,
   collection,
   serverTimestamp,
 } from "firebase/firestore";
@@ -10,7 +13,6 @@ import { auth, db } from "../firebase/firebaseConfig";
 
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -39,6 +41,20 @@ export default function CheckoutScreen() {
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    const user = auth.currentUser;
+    if (!user) return;
+    getDoc(doc(db, "users", user.uid))
+      .then((snap) => {
+        const data = snap.data();
+        if (!data) return;
+        setFullName((v) => v || data.name || data.fullName || "");
+        setStudentId((v) => v || data.studentId || "");
+        setPhone((v) => v || data.phone || "");
+      })
+      .catch((error) => console.log("PREFILL ERROR:", error));
+  }, []);
+
   const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
     0
@@ -50,7 +66,7 @@ export default function CheckoutScreen() {
     const cleanPhone = phone.replace(/\D/g, "");
 
     if (!cleanName || !cleanStudentId || !cleanPhone) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please complete your name, student ID and phone number."
       );
@@ -59,7 +75,7 @@ export default function CheckoutScreen() {
     }
 
     if (cleanName.length < 3) {
-      Alert.alert(
+      showAlert(
         "Invalid Name",
         "Please enter your complete name."
       );
@@ -70,7 +86,7 @@ export default function CheckoutScreen() {
     const namePattern = /^[A-Za-zÀ-ÿ' .-]+$/;
 
     if (!namePattern.test(cleanName)) {
-      Alert.alert(
+      showAlert(
         "Invalid Name",
         "Name should only contain letters, spaces, apostrophes or hyphens."
       );
@@ -81,7 +97,7 @@ export default function CheckoutScreen() {
     const studentIdPattern = /^[A-Za-z0-9]{6,20}$/;
 
     if (!studentIdPattern.test(cleanStudentId)) {
-      Alert.alert(
+      showAlert(
         "Invalid Student ID",
         "Student ID must contain 6 to 20 letters or numbers without spaces."
       );
@@ -92,7 +108,7 @@ export default function CheckoutScreen() {
     const malaysiaPhonePattern = /^01\d{8,9}$/;
 
     if (!malaysiaPhonePattern.test(cleanPhone)) {
-      Alert.alert(
+      showAlert(
         "Invalid Phone Number",
         "Enter a valid Malaysian phone number, for example 0123456789."
       );
@@ -101,7 +117,7 @@ export default function CheckoutScreen() {
     }
 
     if (notes.trim().length > 200) {
-      Alert.alert(
+      showAlert(
         "Notes Too Long",
         "Order notes cannot exceed 200 characters."
       );
@@ -110,7 +126,7 @@ export default function CheckoutScreen() {
     }
 
     if (cartItems.length === 0) {
-      Alert.alert(
+      showAlert(
         "Empty Cart",
         "Please add merchandise before placing an order."
       );
@@ -133,7 +149,7 @@ export default function CheckoutScreen() {
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
-      Alert.alert(
+      showAlert(
         "Login Required",
         "Please log in again before placing an order."
       );
@@ -148,9 +164,31 @@ export default function CheckoutScreen() {
     try {
       setIsSubmitting(true);
 
-      const orderReference = await addDoc(
-        collection(db, "orders"),
-        {
+      const orderReference = doc(collection(db, "orders"));
+
+      await runTransaction(db, async (transaction) => {
+        const wanted = new Map<string, number>();
+        cartItems.forEach((item) =>
+          wanted.set(item.productId, (wanted.get(item.productId) ?? 0) + item.quantity)
+        );
+
+        // all reads must happen before any write
+        const updates = [];
+        for (const [productId, quantity] of wanted) {
+          const ref = doc(db, "products", productId);
+          const snap = await transaction.get(ref);
+          const stock = Number(snap.data()?.stock ?? 0);
+          if (stock < quantity) {
+            const name = cartItems.find((i) => i.productId === productId)?.name;
+            throw new Error(`Not enough stock for ${name}. Available: ${stock}`);
+          }
+          updates.push({ ref, stock: stock - quantity });
+        }
+
+        updates.forEach(({ ref, stock }) =>
+          transaction.update(ref, { stock, updatedAt: serverTimestamp() })
+        );
+        transaction.set(orderReference, {
           userId: currentUser.uid,
           customerEmail: currentUser.email ?? "",
           customerName: cleanName,
@@ -175,12 +213,12 @@ export default function CheckoutScreen() {
           status: "Pending",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        }
-      );
+        });
+      });
 
       clearCart();
 
-      Alert.alert(
+      showAlert(
         "Order Successful",
         `Order ID: ${orderReference.id}\nTotal: RM ${cartTotal.toFixed(
           2
@@ -199,7 +237,7 @@ export default function CheckoutScreen() {
         error?.message
       );
 
-      Alert.alert(
+      showAlert(
         "Order Failed",
         error?.message ??
           "Unable to save your order. Please try again."

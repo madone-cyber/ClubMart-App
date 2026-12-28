@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import { useState } from "react";
 
 import {
-  Alert,
   Image,
   SafeAreaView,
   StyleSheet,
@@ -26,7 +26,7 @@ export default function LoginScreen() {
     const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanEmail || !password.trim()) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please enter your email and password."
       );
@@ -50,7 +50,7 @@ export default function LoginScreen() {
       );
 
       if (!userDocument.exists()) {
-        Alert.alert(
+        showAlert(
           "Profile Not Found",
           "Your account exists, but your Firestore profile is missing."
         );
@@ -95,7 +95,7 @@ export default function LoginScreen() {
           "Firestore permission denied. Check your database rules.";
       }
 
-      Alert.alert("Login Failed", message);
+      showAlert("Login Failed", message);
     } finally {
       setLoading(false);
     }

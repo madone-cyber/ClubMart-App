@@ -1,9 +1,12 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
 } from "react";
 import type { ReactNode } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../firebase/firebaseConfig";
 
 export type CartItem = {
   productId: string;
@@ -11,6 +14,7 @@ export type CartItem = {
   size: string;
   price: number;
   quantity: number;
+  stock?: number;
 };
 
 type CartContextType = {
@@ -42,6 +46,11 @@ export default function CartProvider({
   children,
 }: CartProviderProps) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  useEffect(
+    () => onAuthStateChanged(auth, (user) => { if (!user) setCartItems([]); }),
+    []
+  );
 
   function addToCart(newItem: CartItem) {
     setCartItems((currentItems) => {
@@ -97,7 +106,17 @@ export default function CartProvider({
       currentItems.map((item) =>
         item.productId === productId &&
         item.size === size
-          ? { ...item, quantity }
+          ? {
+              ...item,
+              // stock is shared by all sizes of one product
+              quantity: Math.min(
+                quantity,
+                (item.stock ?? Infinity) -
+                  currentItems
+                    .filter((o) => o.productId === productId && o.size !== size)
+                    .reduce((sum, o) => sum + o.quantity, 0)
+              ),
+            }
           : item
       )
     );

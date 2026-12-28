@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import { useState } from "react";
 
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -37,7 +37,7 @@ export default function SignUpScreen() {
       !password.trim() ||
       !confirmPassword.trim()
     ) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please complete all fields."
       );
@@ -45,7 +45,7 @@ export default function SignUpScreen() {
     }
 
     if (!email.includes("@")) {
-      Alert.alert(
+      showAlert(
         "Invalid Email",
         "Please enter a valid email address."
       );
@@ -53,7 +53,7 @@ export default function SignUpScreen() {
     }
 
     if (password.length < 6) {
-      Alert.alert(
+      showAlert(
         "Invalid Password",
         "Password must contain at least 6 characters."
       );
@@ -61,7 +61,7 @@ export default function SignUpScreen() {
     }
 
     if (password !== confirmPassword) {
-      Alert.alert(
+      showAlert(
         "Password Error",
         "Password and confirm password do not match."
       );
@@ -90,7 +90,7 @@ export default function SignUpScreen() {
         createdAt: serverTimestamp(),
       });
 
-      Alert.alert(
+      showAlert(
         "Registration Successful",
         "Your ClubMart account has been created.",
         [
@@ -118,7 +118,7 @@ export default function SignUpScreen() {
           "Network error. Please check your internet connection.";
       }
 
-      Alert.alert("Registration Failed", message);
+      showAlert("Registration Failed", message);
     } finally {
       setLoading(false);
     }

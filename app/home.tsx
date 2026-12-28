@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import { signOut } from "firebase/auth";
 
 import {
-  Alert,
   Image,
   SafeAreaView,
   ScrollView,
@@ -16,7 +16,7 @@ import { auth } from "../firebase/firebaseConfig";
 
 export default function HomeScreen() {
   function handleLogout() {
-    Alert.alert(
+    showAlert(
       "Logout",
       "Are you sure you want to log out?",
       [
@@ -32,7 +32,7 @@ export default function HomeScreen() {
               await signOut(auth);
               router.replace("/");
             } catch {
-              Alert.alert(
+              showAlert(
                 "Logout Failed",
                 "Unable to log out."
               );

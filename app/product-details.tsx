@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   SafeAreaView,
   ScrollView,
@@ -37,7 +37,7 @@ export default function ProductDetailsScreen() {
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  const { addToCart } = useCart();
+  const { addToCart, cartItems } = useCart();
 
   useEffect(() => {
     async function loadProduct() {
@@ -89,7 +89,7 @@ export default function ProductDetailsScreen() {
       } catch (error) {
         console.log("PRODUCT DETAILS ERROR:", error);
 
-        Alert.alert(
+        showAlert(
           "Database Error",
           "Unable to retrieve the product details."
         );
@@ -137,7 +137,7 @@ export default function ProductDetailsScreen() {
     if (quantity < product.stock) {
       setQuantity((currentQuantity) => currentQuantity + 1);
     } else {
-      Alert.alert(
+      showAlert(
         "Stock Limit",
         "You cannot select more than the available stock."
       );
@@ -156,14 +156,23 @@ export default function ProductDetailsScreen() {
     }
 
     if (product.stock <= 0) {
-      Alert.alert(
+      showAlert(
         "Out of Stock",
         "This product is currently unavailable."
       );
       return;
     }
 
+    const inCart = cartItems
+      .filter((item) => item.productId === product.id)
+      .reduce((sum, item) => sum + item.quantity, 0);
+    if (inCart + quantity > product.stock) {
+      showAlert("Stock Limit", `Only ${product.stock} available, and ${inCart} already in your cart.`);
+      return;
+    }
+
     addToCart({
+      stock: product.stock,
       productId: product.id,
       name: product.name,
       size: selectedSize,
@@ -171,7 +180,7 @@ export default function ProductDetailsScreen() {
       quantity,
     });
 
-    Alert.alert(
+    showAlert(
       "Added to Cart",
       `${product.name} has been added to your cart.`,
       [

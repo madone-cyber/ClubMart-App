@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { useEffect, useState } from "react";
 
 import {
   ActivityIndicator,
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -45,7 +45,7 @@ export default function ProfileScreen() {
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
-      Alert.alert(
+      showAlert(
         "Login Required",
         "Please log in again."
       );
@@ -83,7 +83,7 @@ export default function ProfileScreen() {
     } catch (error) {
       console.log("LOAD PROFILE ERROR:", error);
 
-      Alert.alert(
+      showAlert(
         "Error",
         "Unable to load your profile."
       );
@@ -94,7 +94,7 @@ export default function ProfileScreen() {
 
   async function handleSaveProfile() {
     if (!name.trim()) {
-      Alert.alert(
+      showAlert(
         "Name Required",
         "Please enter your full name."
       );
@@ -103,7 +103,7 @@ export default function ProfileScreen() {
     }
 
     if (!studentId.trim()) {
-      Alert.alert(
+      showAlert(
         "Student ID Required",
         "Please enter your student ID."
       );
@@ -112,7 +112,7 @@ export default function ProfileScreen() {
     }
 
     if (!phone.trim()) {
-      Alert.alert(
+      showAlert(
         "Phone Required",
         "Please enter your phone number."
       );
@@ -123,7 +123,7 @@ export default function ProfileScreen() {
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
-      Alert.alert(
+      showAlert(
         "Login Required",
         "Please log in again."
       );
@@ -148,7 +148,7 @@ export default function ProfileScreen() {
         displayName: name.trim(),
       });
 
-      Alert.alert(
+      showAlert(
         "Profile Updated",
         "Your profile has been saved successfully."
       );
@@ -159,7 +159,7 @@ export default function ProfileScreen() {
         error.message
       );
 
-      Alert.alert(
+      showAlert(
         "Update Failed",
         error.message ??
         "Unable to update your profile."
@@ -170,7 +170,7 @@ export default function ProfileScreen() {
   }
 
   async function handleLogout() {
-    Alert.alert(
+    showAlert(
       "Logout",
       "Are you sure you want to log out?",
       [
@@ -186,7 +186,7 @@ export default function ProfileScreen() {
               await signOut(auth);
               router.replace("/");
             } catch {
-              Alert.alert(
+              showAlert(
                 "Logout Failed",
                 "Unable to log out."
               );
