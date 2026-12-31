@@ -238,14 +238,16 @@ export default function SignUpScreen() {
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
-  },
+    flex: 1,},
 
   container: {
     flexGrow: 1,
     padding: 24,
     paddingBottom: 40,
-    backgroundColor: "#eef1f5",
+    backgroundColor: "#fafafa",
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   logoImage: {
@@ -253,23 +255,20 @@ const styles = StyleSheet.create({
     height: 110,
     alignSelf: "center",
     marginTop: 15,
-    marginBottom: 8,
-  },
+    marginBottom: 8,},
 
   title: {
     fontSize: 31,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#172554",
-  },
+    color: "#172554",},
 
   subtitle: {
     marginTop: 7,
     marginBottom: 28,
     fontSize: 15,
     textAlign: "center",
-    color: "#555555",
-  },
+    color: "#555555",},
 
   input: {
     color: "#000000",
@@ -278,33 +277,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#cccccc",
-    borderRadius: 9,
-    backgroundColor: "#ffffff",
-  },
+    borderRadius: 10,
+    backgroundColor: "#ffffff",},
 
   signupButton: {
     marginTop: 7,
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   disabledButton: {
-    opacity: 0.6,
-  },
+    opacity: 0.6,},
 
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   backLink: {
     marginTop: 22,
     marginBottom: 30,
     textAlign: "center",
     color: "#172554",
-    textDecorationLine: "underline",
-  },
+    textDecorationLine: "underline",},
 });

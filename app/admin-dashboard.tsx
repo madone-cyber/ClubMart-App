@@ -1,3 +1,4 @@
+import { adminStyles as styles } from "../lib/adminStyles";
 import { showAlert } from "../lib/alert";
 import { useCallback, useState } from "react";
 
@@ -9,7 +10,6 @@ import {
 import {
   SafeAreaView,
   ScrollView,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -269,133 +269,3 @@ export default function AdminDashboardScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#eef1f5",
-  },
-
-  container: {
-    flexGrow: 1,
-    padding: 22,
-    paddingBottom: 40,
-  },
-
-  header: {
-    marginTop: 20,
-    marginBottom: 20,
-  },
-
-  title: {
-    fontSize: 30,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  subtitle: {
-    marginTop: 7,
-    fontSize: 15,
-    color: "#555555",
-  },
-
-  loadingText: {
-    marginTop: 8,
-    fontSize: 13,
-    color: "#2563eb",
-  },
-
-  statsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    marginBottom: 8,
-  },
-
-  statsCard: {
-    width: "48%",
-    minHeight: 105,
-    marginBottom: 14,
-    padding: 18,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 12,
-    backgroundColor: "#ffffff",
-  },
-
-  statsNumber: {
-    fontSize: 26,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  revenueNumber: {
-    fontSize: 21,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  statsLabel: {
-    marginTop: 6,
-    fontSize: 15,
-    color: "#555555",
-  },
-
-  card: {
-    marginBottom: 16,
-    padding: 20,
-    borderRadius: 14,
-    backgroundColor: "#ffffff",
-  },
-
-  cardTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  cardDescription: {
-    marginTop: 7,
-    marginBottom: 17,
-    fontSize: 14,
-    lineHeight: 21,
-    color: "#555555",
-  },
-
-  button: {
-    padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
-
-  refreshButton: {
-    marginTop: 4,
-    padding: 15,
-    borderWidth: 1,
-    borderColor: "#172554",
-    borderRadius: 9,
-    backgroundColor: "#ffffff",
-  },
-
-  refreshText: {
-    color: "#172554",
-    fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  logoutButton: {
-    marginTop: 14,
-    marginBottom: 20,
-    padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#b91c1c",
-  },
-
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-});

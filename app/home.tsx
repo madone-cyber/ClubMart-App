@@ -155,108 +155,99 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   container: {
     flexGrow: 1,
     padding: 22,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   header: {
     marginTop: 10,
     marginBottom: 25,
-    alignItems: "center",
-  },
+    alignItems: "center",},
 
   logoImage: {
     width: 100,
-    height: 100,
-  },
+    height: 100,},
 
   appName: {
     marginTop: 5,
     fontSize: 32,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#172554",
-  },
+    color: "#172554",},
 
   welcome: {
     marginTop: 12,
     fontSize: 22,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#222222",
-  },
+    color: "#222222",},
 
   subtitle: {
     marginTop: 5,
     fontSize: 15,
     textAlign: "center",
-    color: "#555555",
-  },
+    color: "#555555",},
 
   promotion: {
     padding: 20,
-    borderRadius: 14,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   promotionTitle: {
     fontSize: 21,
-    fontWeight: "bold",
-    color: "#ffffff",
-  },
+    fontWeight: "700",
+    color: "#ffffff",},
 
   promotionText: {
     marginTop: 8,
     fontSize: 15,
     lineHeight: 22,
-    color: "#e5e7eb",
-  },
+    color: "#e5e7eb",},
 
   sectionTitle: {
     marginTop: 28,
     marginBottom: 14,
     fontSize: 20,
-    fontWeight: "bold",
-    color: "#222222",
-  },
+    fontWeight: "700",
+    color: "#222222",},
 
   menuCard: {
     marginBottom: 14,
     padding: 18,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 
   menuTitle: {
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   menuDescription: {
     marginTop: 6,
     fontSize: 14,
     lineHeight: 20,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   logoutButton: {
     marginTop: 15,
     marginBottom: 25,
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#b91c1c",
-  },
+    borderRadius: 10,
+    backgroundColor: "#b91c1c",},
 
   logoutText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 });

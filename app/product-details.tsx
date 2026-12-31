@@ -382,92 +382,82 @@ export default function ProductDetailsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   loadingText: {
     marginTop: 12,
     fontSize: 15,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   container: {
     padding: 20,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   productImage: {
     width: "100%",
     height: 250,
-    borderRadius: 15,
+    borderRadius: 10,
     resizeMode: "contain",
-    backgroundColor: "#ffffff",
-  },
+    backgroundColor: "#ffffff",},
 
   productName: {
     marginTop: 24,
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   clubName: {
     marginTop: 6,
     fontSize: 16,
-    color: "#444444",
-  },
+    color: "#444444",},
 
   category: {
     marginTop: 7,
     fontSize: 15,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   description: {
     marginTop: 20,
     fontSize: 16,
     lineHeight: 24,
-    color: "#333333",
-  },
+    color: "#333333",},
 
   price: {
     marginTop: 20,
     fontSize: 26,
-    fontWeight: "bold",
-    color: "#111111",
-  },
+    fontWeight: "700",
+    color: "#111111",},
 
   stock: {
     marginTop: 7,
     fontSize: 15,
-    color: "#15803d",
-  },
+    color: "#15803d",},
 
   lowStock: {
     color: "#b91c1c",
-    fontWeight: "bold",
-  },
+    fontWeight: "700",},
 
   sectionTitle: {
     marginTop: 26,
     marginBottom: 12,
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#222222",
-  },
+    fontWeight: "700",
+    color: "#222222",},
 
   sizeContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
-  },
+    gap: 10,},
 
   sizeButton: {
     minWidth: 52,
@@ -475,125 +465,108 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#9ca3af",
-    borderRadius: 8,
-    backgroundColor: "#ffffff",
-  },
+    borderRadius: 10,
+    backgroundColor: "#ffffff",},
 
   selectedSizeButton: {
     borderColor: "#172554",
-    backgroundColor: "#172554",
-  },
+    backgroundColor: "#172554",},
 
   sizeText: {
     textAlign: "center",
-    color: "#172554",
-  },
+    color: "#172554",},
 
   selectedSizeText: {
     color: "#ffffff",
-    fontWeight: "bold",
-  },
+    fontWeight: "700",},
 
   quantityContainer: {
     flexDirection: "row",
-    alignItems: "center",
-  },
+    alignItems: "center",},
 
   quantityButton: {
     width: 46,
     height: 46,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 9,
-    backgroundColor: "#dbeafe",
-  },
+    borderRadius: 10,
+    backgroundColor: "#dbeafe",},
 
   quantityButtonText: {
     fontSize: 25,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   quantityText: {
     minWidth: 70,
     fontSize: 22,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   summaryCard: {
     marginTop: 28,
     padding: 18,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 
   summaryRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 10,
-  },
+    marginBottom: 10,},
 
   summaryLabel: {
     fontSize: 15,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   summaryValue: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#222222",
-  },
+    color: "#222222",},
 
   subtotal: {
     marginTop: 8,
     fontSize: 21,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   addButton: {
     marginTop: 20,
     padding: 16,
     borderRadius: 10,
-    backgroundColor: "#172554",
-  },
+    backgroundColor: "#172554",},
 
   disabledButton: {
-    backgroundColor: "#9ca3af",
-  },
+    backgroundColor: "#9ca3af",},
 
   backButton: {
     marginTop: 20,
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   notFoundContainer: {
     flex: 1,
     justifyContent: "center",
-    padding: 24,
-  },
+    padding: 24,},
 
   notFoundTitle: {
     fontSize: 26,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#172554",
-  },
+    color: "#172554",},
 
   notFoundText: {
     marginTop: 10,
     fontSize: 15,
     textAlign: "center",
-    color: "#555555",
-  },
+    color: "#555555",},
 });

@@ -450,33 +450,32 @@ export default function CheckoutScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   container: {
     padding: 20,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   title: {
     fontSize: 29,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   subtitle: {
     marginTop: 6,
     marginBottom: 25,
     fontSize: 15,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   label: {
     marginBottom: 7,
     fontSize: 15,
     fontWeight: "600",
-    color: "#222222",
-  },
+    color: "#222222",},
 
   input: {
     minHeight: 50,
@@ -484,113 +483,99 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#cccccc",
-    borderRadius: 9,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
-    color: "#111111",
-  },
+    color: "#111111",},
 
   notesInput: {
     height: 90,
     marginBottom: 6,
     paddingTop: 14,
-    textAlignVertical: "top",
-  },
+    textAlignVertical: "top",},
 
   characterCount: {
     marginBottom: 18,
     fontSize: 12,
     textAlign: "right",
-    color: "#6b7280",
-  },
+    color: "#6b7280",},
 
   sectionTitle: {
     marginTop: 5,
     marginBottom: 12,
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#222222",
-  },
+    fontWeight: "700",
+    color: "#222222",},
 
   optionContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
-    marginBottom: 20,
-  },
+    marginBottom: 20,},
 
   optionButton: {
     paddingVertical: 12,
     paddingHorizontal: 15,
     borderWidth: 1,
     borderColor: "#172554",
-    borderRadius: 8,
-    backgroundColor: "#ffffff",
-  },
+    borderRadius: 10,
+    backgroundColor: "#ffffff",},
 
   selectedOption: {
-    backgroundColor: "#172554",
-  },
+    backgroundColor: "#172554",},
 
   optionText: {
     color: "#172554",
-    fontWeight: "600",
-  },
+    fontWeight: "600",},
 
   selectedOptionText: {
-    color: "#ffffff",
-  },
+    color: "#ffffff",},
 
   summaryCard: {
     marginTop: 5,
     padding: 18,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 
   summaryTitle: {
     marginBottom: 12,
     fontSize: 20,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   summaryText: {
     marginBottom: 7,
     fontSize: 15,
-    color: "#444444",
-  },
+    color: "#444444",},
 
   total: {
     marginTop: 12,
     fontSize: 23,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   orderButton: {
     marginTop: 20,
     minHeight: 54,
     justifyContent: "center",
     padding: 16,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   disabledButton: {
-    backgroundColor: "#64748b",
-  },
+    backgroundColor: "#64748b",},
 
   loadingRow: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 10,
-  },
+    gap: 10,},
 
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 });

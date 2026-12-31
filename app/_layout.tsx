@@ -43,6 +43,10 @@ export default function RootLayout() {
         <Stack
           screenOptions={{
             headerTitleAlign: "center",
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: "#ffffff" },
+          headerTintColor: "#172554",
+          contentStyle: { backgroundColor: "#fafafa" },
           }}
         >
           <Stack.Screen
