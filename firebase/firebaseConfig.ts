@@ -3,7 +3,7 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "",
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
   authDomain: "clubmart-28927.firebaseapp.com",
   projectId: "clubmart-28927",
   storageBucket: "clubmart-28927.firebasestorage.app",

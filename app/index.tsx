@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import { useState } from "react";
 
 import {
-  Alert,
   Image,
   SafeAreaView,
   StyleSheet,
@@ -26,7 +26,7 @@ export default function LoginScreen() {
     const cleanEmail = email.trim().toLowerCase();
 
     if (!cleanEmail || !password.trim()) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please enter your email and password."
       );
@@ -50,7 +50,7 @@ export default function LoginScreen() {
       );
 
       if (!userDocument.exists()) {
-        Alert.alert(
+        showAlert(
           "Profile Not Found",
           "Your account exists, but your Firestore profile is missing."
         );
@@ -95,7 +95,7 @@ export default function LoginScreen() {
           "Firestore permission denied. Check your database rules.";
       }
 
-      Alert.alert("Login Failed", message);
+      showAlert("Login Failed", message);
     } finally {
       setLoading(false);
     }
@@ -173,43 +173,44 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     padding: 24,
-    backgroundColor: "#eef1f5",
+    backgroundColor: "#fafafa",
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   card: {
     padding: 24,
-    borderRadius: 16,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 
   logoImage: {
     width: 120,
     height: 120,
     alignSelf: "center",
-    marginBottom: 8,
-  },
+    marginBottom: 8,},
 
   title: {
     fontSize: 34,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#172554",
-  },
+    color: "#172554",},
 
   subtitle: {
     marginTop: 7,
     marginBottom: 30,
     fontSize: 16,
     textAlign: "center",
-    color: "#555555",
-  },
+    color: "#555555",},
 
   label: {
     marginBottom: 7,
     fontSize: 15,
     fontWeight: "600",
-    color: "#222222",
-  },
+    color: "#222222",},
 
   input: {
     height: 50,
@@ -217,33 +218,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#cccccc",
-    borderRadius: 9,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
-    color: "#000000",
-  },
+    color: "#000000",},
 
   loginButton: {
     marginTop: 5,
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   disabledButton: {
-    opacity: 0.6,
-  },
+    opacity: 0.6,},
 
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   signupLink: {
     marginTop: 22,
     textAlign: "center",
     color: "#172554",
-    textDecorationLine: "underline",
-  },
+    textDecorationLine: "underline",},
 });

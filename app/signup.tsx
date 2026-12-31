@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import { useState } from "react";
 
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -37,7 +37,7 @@ export default function SignUpScreen() {
       !password.trim() ||
       !confirmPassword.trim()
     ) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please complete all fields."
       );
@@ -45,7 +45,7 @@ export default function SignUpScreen() {
     }
 
     if (!email.includes("@")) {
-      Alert.alert(
+      showAlert(
         "Invalid Email",
         "Please enter a valid email address."
       );
@@ -53,7 +53,7 @@ export default function SignUpScreen() {
     }
 
     if (password.length < 6) {
-      Alert.alert(
+      showAlert(
         "Invalid Password",
         "Password must contain at least 6 characters."
       );
@@ -61,7 +61,7 @@ export default function SignUpScreen() {
     }
 
     if (password !== confirmPassword) {
-      Alert.alert(
+      showAlert(
         "Password Error",
         "Password and confirm password do not match."
       );
@@ -90,7 +90,7 @@ export default function SignUpScreen() {
         createdAt: serverTimestamp(),
       });
 
-      Alert.alert(
+      showAlert(
         "Registration Successful",
         "Your ClubMart account has been created.",
         [
@@ -118,7 +118,7 @@ export default function SignUpScreen() {
           "Network error. Please check your internet connection.";
       }
 
-      Alert.alert("Registration Failed", message);
+      showAlert("Registration Failed", message);
     } finally {
       setLoading(false);
     }
@@ -238,14 +238,16 @@ export default function SignUpScreen() {
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
-  },
+    flex: 1,},
 
   container: {
     flexGrow: 1,
     padding: 24,
     paddingBottom: 40,
-    backgroundColor: "#eef1f5",
+    backgroundColor: "#fafafa",
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   logoImage: {
@@ -253,23 +255,20 @@ const styles = StyleSheet.create({
     height: 110,
     alignSelf: "center",
     marginTop: 15,
-    marginBottom: 8,
-  },
+    marginBottom: 8,},
 
   title: {
     fontSize: 31,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#172554",
-  },
+    color: "#172554",},
 
   subtitle: {
     marginTop: 7,
     marginBottom: 28,
     fontSize: 15,
     textAlign: "center",
-    color: "#555555",
-  },
+    color: "#555555",},
 
   input: {
     color: "#000000",
@@ -278,33 +277,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#cccccc",
-    borderRadius: 9,
-    backgroundColor: "#ffffff",
-  },
+    borderRadius: 10,
+    backgroundColor: "#ffffff",},
 
   signupButton: {
     marginTop: 7,
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   disabledButton: {
-    opacity: 0.6,
-  },
+    opacity: 0.6,},
 
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   backLink: {
     marginTop: 22,
     marginBottom: 30,
     textAlign: "center",
     color: "#172554",
-    textDecorationLine: "underline",
-  },
+    textDecorationLine: "underline",},
 });

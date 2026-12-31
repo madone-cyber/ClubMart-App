@@ -1,14 +1,14 @@
+import { adminStyles as styles } from "../lib/adminStyles";
+import { showAlert } from "../lib/alert";
 import { useEffect, useMemo, useState } from "react";
 
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Image,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -90,7 +90,7 @@ export default function AdminProductsScreen() {
       (error) => {
         console.log("PRODUCT LIST ERROR:", error);
 
-        Alert.alert(
+        showAlert(
           "Database Error",
           "Unable to retrieve products."
         );
@@ -143,7 +143,7 @@ export default function AdminProductsScreen() {
       !price.trim() ||
       !stock.trim()
     ) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please complete all required fields."
       );
@@ -152,7 +152,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanName.length < 3) {
-      Alert.alert(
+      showAlert(
         "Invalid Product Name",
         "Product name must contain at least 3 characters."
       );
@@ -161,7 +161,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanName.length > 60) {
-      Alert.alert(
+      showAlert(
         "Product Name Too Long",
         "Product name cannot exceed 60 characters."
       );
@@ -170,7 +170,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanClub.length < 2) {
-      Alert.alert(
+      showAlert(
         "Invalid Club Name",
         "Club name must contain at least 2 characters."
       );
@@ -179,7 +179,7 @@ export default function AdminProductsScreen() {
     }
 
     if (cleanClub.length > 60) {
-      Alert.alert(
+      showAlert(
         "Club Name Too Long",
         "Club name cannot exceed 60 characters."
       );
@@ -188,7 +188,7 @@ export default function AdminProductsScreen() {
     }
 
     if (!categories.includes(category)) {
-      Alert.alert(
+      showAlert(
         "Invalid Category",
         "Please select a valid product category."
       );
@@ -198,7 +198,7 @@ export default function AdminProductsScreen() {
 
 
     if (cleanDescription.length > 0 && cleanDescription.length > 300) {
-      Alert.alert(
+      showAlert(
         "Description Too Long",
         "Description cannot exceed 300 characters."
       );
@@ -212,7 +212,7 @@ export default function AdminProductsScreen() {
       Number.isNaN(numericPrice) ||
       numericPrice <= 0
     ) {
-      Alert.alert(
+      showAlert(
         "Invalid Price",
         "Price must be greater than RM 0."
       );
@@ -221,7 +221,7 @@ export default function AdminProductsScreen() {
     }
 
     if (numericPrice > 100000) {
-      Alert.alert(
+      showAlert(
         "Invalid Price",
         "The entered price is too high."
       );
@@ -235,7 +235,7 @@ export default function AdminProductsScreen() {
       Number.isNaN(numericStock) ||
       numericStock < 0
     ) {
-      Alert.alert(
+      showAlert(
         "Invalid Stock",
         "Stock cannot be negative."
       );
@@ -244,7 +244,7 @@ export default function AdminProductsScreen() {
     }
 
     if (!Number.isInteger(numericStock)) {
-      Alert.alert(
+      showAlert(
         "Invalid Stock",
         "Stock must be a whole number."
       );
@@ -253,7 +253,7 @@ export default function AdminProductsScreen() {
     }
 
     if (numericStock > 100000) {
-      Alert.alert(
+      showAlert(
         "Invalid Stock",
         "The entered stock quantity is too high."
       );
@@ -271,7 +271,7 @@ export default function AdminProductsScreen() {
     );
 
     if (duplicateProduct) {
-      Alert.alert(
+      showAlert(
         "Duplicate Product",
         "A product with the same name and club already exists."
       );
@@ -288,7 +288,7 @@ export default function AdminProductsScreen() {
         await ImagePicker.requestMediaLibraryPermissionsAsync();
 
       if (!permission.granted) {
-        Alert.alert(
+        showAlert(
           "Permission Required",
           "Please allow ClubMart to access your photos."
         );
@@ -320,7 +320,7 @@ export default function AdminProductsScreen() {
     } catch (error) {
       console.log("IMAGE PICKER ERROR:", error);
 
-      Alert.alert(
+      showAlert(
         "Image Selection Failed",
         "Unable to open or select an image."
       );
@@ -332,14 +332,16 @@ export default function AdminProductsScreen() {
   ) {
     const formData = new FormData();
 
-    formData.append(
-      "file",
-      {
+    if (Platform.OS === "web") {
+      const blob = await (await fetch(localUri)).blob();
+      formData.append("file", blob, selectedImageName);
+    } else {
+      formData.append("file", {
         uri: localUri,
         name: selectedImageName,
         type: selectedImageType,
-      } as any
-    );
+      } as any);
+    }
 
     formData.append(
       "upload_preset",
@@ -409,7 +411,7 @@ export default function AdminProductsScreen() {
           productData
         );
 
-        Alert.alert(
+        showAlert(
           "Product Updated",
           "The product has been updated successfully."
         );
@@ -419,7 +421,7 @@ export default function AdminProductsScreen() {
           createdAt: serverTimestamp(),
         });
 
-        Alert.alert(
+        showAlert(
           "Product Added",
           "The product has been added successfully."
         );
@@ -433,7 +435,7 @@ export default function AdminProductsScreen() {
         error?.message
       );
 
-      Alert.alert(
+      showAlert(
         "Operation Failed",
         error?.message ??
           "Unable to save the product."
@@ -463,7 +465,7 @@ export default function AdminProductsScreen() {
   }
 
   function handleDeleteProduct(product: Product) {
-    Alert.alert(
+    showAlert(
       "Delete Product",
       `Are you sure you want to delete "${product.name}"?`,
       [
@@ -486,7 +488,7 @@ export default function AdminProductsScreen() {
                 clearForm();
               }
 
-              Alert.alert(
+              showAlert(
                 "Product Deleted",
                 "The product has been deleted successfully."
               );
@@ -496,7 +498,7 @@ export default function AdminProductsScreen() {
                 error
               );
 
-              Alert.alert(
+              showAlert(
                 "Delete Failed",
                 "Unable to delete the product."
               );
@@ -897,323 +899,3 @@ export default function AdminProductsScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#eef1f5",
-  },
-
-  container: {
-    padding: 18,
-    paddingBottom: 40,
-  },
-
-  title: {
-    fontSize: 29,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  subtitle: {
-    marginTop: 6,
-    marginBottom: 20,
-    fontSize: 15,
-    color: "#555555",
-  },
-
-  formCard: {
-    padding: 18,
-    borderRadius: 14,
-    backgroundColor: "#ffffff",
-  },
-
-  formTitle: {
-    marginBottom: 18,
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  label: {
-    marginBottom: 7,
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#222222",
-  },
-
-  input: {
-    minHeight: 50,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: "#cbd5e1",
-    borderRadius: 9,
-    backgroundColor: "#ffffff",
-    color: "#111111",
-  },
-
-  descriptionInput: {
-    height: 100,
-    paddingTop: 14,
-    textAlignVertical: "top",
-  },
-
-  characterCount: {
-    marginTop: 5,
-    marginBottom: 14,
-    fontSize: 12,
-    textAlign: "right",
-    color: "#6b7280",
-  },
-
-  optionalText: {
-    marginTop: 6,
-    marginBottom: 16,
-    fontSize: 12,
-    color: "#6b7280",
-  },
-
-  categoryContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 9,
-    marginBottom: 16,
-  },
-
-  categoryButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: "#172554",
-    borderRadius: 20,
-    backgroundColor: "#ffffff",
-  },
-
-  selectedCategoryButton: {
-    backgroundColor: "#172554",
-  },
-
-  categoryText: {
-    color: "#172554",
-    fontWeight: "600",
-  },
-
-  selectedCategoryText: {
-    color: "#ffffff",
-  },
-
-  imagePickerButton: {
-    minHeight: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 14,
-    borderWidth: 1,
-    borderColor: "#2563eb",
-    borderRadius: 9,
-    backgroundColor: "#eff6ff",
-  },
-
-  imagePickerButtonText: {
-    color: "#1d4ed8",
-    fontSize: 15,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  imagePreviewContainer: {
-    marginTop: 12,
-    marginBottom: 16,
-  },
-
-  imagePreview: {
-    width: "100%",
-    height: 230,
-    borderRadius: 10,
-    backgroundColor: "#e5e7eb",
-  },
-
-  removeImageButton: {
-    marginTop: 9,
-    padding: 11,
-    borderWidth: 1,
-    borderColor: "#b91c1c",
-    borderRadius: 8,
-  },
-
-  removeImageText: {
-    color: "#b91c1c",
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  saveButton: {
-    minHeight: 52,
-    justifyContent: "center",
-    padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
-
-  disabledButton: {
-    opacity: 0.55,
-  },
-
-  loadingRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 10,
-  },
-
-  cancelButton: {
-    marginTop: 12,
-    padding: 13,
-    borderWidth: 1,
-    borderColor: "#172554",
-    borderRadius: 9,
-  },
-
-  cancelText: {
-    color: "#172554",
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  sectionTitle: {
-    marginTop: 28,
-    marginBottom: 14,
-    fontSize: 21,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  productCard: {
-    marginBottom: 14,
-    padding: 18,
-    borderRadius: 12,
-    backgroundColor: "#ffffff",
-  },
-
-  productImage: {
-    width: "100%",
-    height: 190,
-    marginBottom: 15,
-    borderRadius: 10,
-    backgroundColor: "#e5e7eb",
-  },
-
-  productHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-
-  productTitleArea: {
-    flex: 1,
-    marginRight: 10,
-  },
-
-  productName: {
-    fontSize: 19,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  clubName: {
-    marginTop: 5,
-    fontSize: 14,
-    color: "#555555",
-  },
-
-  categoryBadge: {
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 15,
-    backgroundColor: "#dbeafe",
-  },
-
-  categoryBadgeText: {
-    color: "#172554",
-    fontSize: 12,
-    fontWeight: "bold",
-  },
-
-  productInfo: {
-    marginTop: 9,
-    fontSize: 15,
-    color: "#333333",
-  },
-
-  availableText: {
-    marginTop: 7,
-    color: "#15803d",
-    fontWeight: "bold",
-  },
-
-  lowStockText: {
-    marginTop: 7,
-    color: "#b45309",
-    fontWeight: "bold",
-  },
-
-  outOfStockText: {
-    marginTop: 7,
-    color: "#b91c1c",
-    fontWeight: "bold",
-  },
-
-  description: {
-    marginTop: 12,
-    fontSize: 14,
-    lineHeight: 20,
-    color: "#555555",
-  },
-
-  actionRow: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 16,
-  },
-
-  editButton: {
-    flex: 1,
-    minHeight: 46,
-    justifyContent: "center",
-    padding: 13,
-    borderRadius: 8,
-    backgroundColor: "#2563eb",
-  },
-
-  deleteButton: {
-    flex: 1,
-    minHeight: 46,
-    justifyContent: "center",
-    padding: 13,
-    borderRadius: 8,
-    backgroundColor: "#b91c1c",
-  },
-
-  buttonText: {
-    color: "#ffffff",
-    fontSize: 15,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-
-  emptyContainer: {
-    paddingVertical: 35,
-    alignItems: "center",
-  },
-
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#172554",
-  },
-
-  emptyText: {
-    marginTop: 7,
-    textAlign: "center",
-    color: "#555555",
-  },
-});

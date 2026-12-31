@@ -1,6 +1,6 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import {
-  Alert,
   FlatList,
   SafeAreaView,
   StyleSheet,
@@ -21,7 +21,7 @@ export default function CartScreen() {
   } = useCart();
 
   function handleClearCart() {
-    Alert.alert(
+    showAlert(
       "Clear Cart",
       "Are you sure you want to remove all items?",
       [
@@ -177,146 +177,130 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   container: {
     padding: 18,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   title: {
     marginBottom: 18,
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   card: {
     marginBottom: 15,
     padding: 18,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 
   productName: {
     fontSize: 19,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   info: {
     marginTop: 6,
     fontSize: 15,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   quantityRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 18,
-  },
+    marginTop: 18,},
 
   quantityButton: {
     width: 42,
     height: 42,
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 8,
-    backgroundColor: "#dbeafe",
-  },
+    borderRadius: 10,
+    backgroundColor: "#dbeafe",},
 
   quantityButtonText: {
     fontSize: 22,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   quantityText: {
     minWidth: 65,
     fontSize: 20,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   subtotal: {
     marginTop: 16,
     fontSize: 17,
-    fontWeight: "bold",
-  },
+    fontWeight: "700",},
 
   removeButton: {
-    marginTop: 15,
-  },
+    marginTop: 15,},
 
   removeText: {
     color: "#b91c1c",
-    fontWeight: "bold",
-  },
+    fontWeight: "700",},
 
   footer: {
-    paddingTop: 10,
-  },
+    paddingTop: 10,},
 
   total: {
     marginBottom: 18,
     fontSize: 24,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   checkoutButton: {
     padding: 16,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   clearButton: {
     marginTop: 14,
     padding: 14,
     borderWidth: 1,
     borderColor: "#b91c1c",
-    borderRadius: 9,
-  },
+    borderRadius: 10,},
 
   clearText: {
     color: "#b91c1c",
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
     padding: 24,
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   emptyTitle: {
     fontSize: 27,
-    fontWeight: "bold",
+    fontWeight: "700",
     textAlign: "center",
-    color: "#172554",
-  },
+    color: "#172554",},
 
   emptyText: {
     marginTop: 10,
     fontSize: 16,
     textAlign: "center",
-    color: "#555555",
-  },
+    color: "#555555",},
 
   browseButton: {
     marginTop: 25,
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 });

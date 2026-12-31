@@ -1,7 +1,10 @@
+import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  addDoc,
+  doc,
+  getDoc,
+  runTransaction,
   collection,
   serverTimestamp,
 } from "firebase/firestore";
@@ -10,7 +13,6 @@ import { auth, db } from "../firebase/firebaseConfig";
 
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -39,6 +41,20 @@ export default function CheckoutScreen() {
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    const user = auth.currentUser;
+    if (!user) return;
+    getDoc(doc(db, "users", user.uid))
+      .then((snap) => {
+        const data = snap.data();
+        if (!data) return;
+        setFullName((v) => v || data.name || data.fullName || "");
+        setStudentId((v) => v || data.studentId || "");
+        setPhone((v) => v || data.phone || "");
+      })
+      .catch((error) => console.log("PREFILL ERROR:", error));
+  }, []);
+
   const totalItems = cartItems.reduce(
     (total, item) => total + item.quantity,
     0
@@ -50,7 +66,7 @@ export default function CheckoutScreen() {
     const cleanPhone = phone.replace(/\D/g, "");
 
     if (!cleanName || !cleanStudentId || !cleanPhone) {
-      Alert.alert(
+      showAlert(
         "Incomplete Information",
         "Please complete your name, student ID and phone number."
       );
@@ -59,7 +75,7 @@ export default function CheckoutScreen() {
     }
 
     if (cleanName.length < 3) {
-      Alert.alert(
+      showAlert(
         "Invalid Name",
         "Please enter your complete name."
       );
@@ -70,7 +86,7 @@ export default function CheckoutScreen() {
     const namePattern = /^[A-Za-zÀ-ÿ' .-]+$/;
 
     if (!namePattern.test(cleanName)) {
-      Alert.alert(
+      showAlert(
         "Invalid Name",
         "Name should only contain letters, spaces, apostrophes or hyphens."
       );
@@ -81,7 +97,7 @@ export default function CheckoutScreen() {
     const studentIdPattern = /^[A-Za-z0-9]{6,20}$/;
 
     if (!studentIdPattern.test(cleanStudentId)) {
-      Alert.alert(
+      showAlert(
         "Invalid Student ID",
         "Student ID must contain 6 to 20 letters or numbers without spaces."
       );
@@ -92,7 +108,7 @@ export default function CheckoutScreen() {
     const malaysiaPhonePattern = /^01\d{8,9}$/;
 
     if (!malaysiaPhonePattern.test(cleanPhone)) {
-      Alert.alert(
+      showAlert(
         "Invalid Phone Number",
         "Enter a valid Malaysian phone number, for example 0123456789."
       );
@@ -101,7 +117,7 @@ export default function CheckoutScreen() {
     }
 
     if (notes.trim().length > 200) {
-      Alert.alert(
+      showAlert(
         "Notes Too Long",
         "Order notes cannot exceed 200 characters."
       );
@@ -110,7 +126,7 @@ export default function CheckoutScreen() {
     }
 
     if (cartItems.length === 0) {
-      Alert.alert(
+      showAlert(
         "Empty Cart",
         "Please add merchandise before placing an order."
       );
@@ -133,7 +149,7 @@ export default function CheckoutScreen() {
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
-      Alert.alert(
+      showAlert(
         "Login Required",
         "Please log in again before placing an order."
       );
@@ -148,9 +164,31 @@ export default function CheckoutScreen() {
     try {
       setIsSubmitting(true);
 
-      const orderReference = await addDoc(
-        collection(db, "orders"),
-        {
+      const orderReference = doc(collection(db, "orders"));
+
+      await runTransaction(db, async (transaction) => {
+        const wanted = new Map<string, number>();
+        cartItems.forEach((item) =>
+          wanted.set(item.productId, (wanted.get(item.productId) ?? 0) + item.quantity)
+        );
+
+        // all reads must happen before any write
+        const updates = [];
+        for (const [productId, quantity] of wanted) {
+          const ref = doc(db, "products", productId);
+          const snap = await transaction.get(ref);
+          const stock = Number(snap.data()?.stock ?? 0);
+          if (stock < quantity) {
+            const name = cartItems.find((i) => i.productId === productId)?.name;
+            throw new Error(`Not enough stock for ${name}. Available: ${stock}`);
+          }
+          updates.push({ ref, stock: stock - quantity });
+        }
+
+        updates.forEach(({ ref, stock }) =>
+          transaction.update(ref, { stock, updatedAt: serverTimestamp() })
+        );
+        transaction.set(orderReference, {
           userId: currentUser.uid,
           customerEmail: currentUser.email ?? "",
           customerName: cleanName,
@@ -175,12 +213,12 @@ export default function CheckoutScreen() {
           status: "Pending",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        }
-      );
+        });
+      });
 
       clearCart();
 
-      Alert.alert(
+      showAlert(
         "Order Successful",
         `Order ID: ${orderReference.id}\nTotal: RM ${cartTotal.toFixed(
           2
@@ -199,7 +237,7 @@ export default function CheckoutScreen() {
         error?.message
       );
 
-      Alert.alert(
+      showAlert(
         "Order Failed",
         error?.message ??
           "Unable to save your order. Please try again."
@@ -412,33 +450,32 @@ export default function CheckoutScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   container: {
     padding: 20,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   title: {
     fontSize: 29,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   subtitle: {
     marginTop: 6,
     marginBottom: 25,
     fontSize: 15,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   label: {
     marginBottom: 7,
     fontSize: 15,
     fontWeight: "600",
-    color: "#222222",
-  },
+    color: "#222222",},
 
   input: {
     minHeight: 50,
@@ -446,113 +483,99 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#cccccc",
-    borderRadius: 9,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
-    color: "#111111",
-  },
+    color: "#111111",},
 
   notesInput: {
     height: 90,
     marginBottom: 6,
     paddingTop: 14,
-    textAlignVertical: "top",
-  },
+    textAlignVertical: "top",},
 
   characterCount: {
     marginBottom: 18,
     fontSize: 12,
     textAlign: "right",
-    color: "#6b7280",
-  },
+    color: "#6b7280",},
 
   sectionTitle: {
     marginTop: 5,
     marginBottom: 12,
     fontSize: 18,
-    fontWeight: "bold",
-    color: "#222222",
-  },
+    fontWeight: "700",
+    color: "#222222",},
 
   optionContainer: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
-    marginBottom: 20,
-  },
+    marginBottom: 20,},
 
   optionButton: {
     paddingVertical: 12,
     paddingHorizontal: 15,
     borderWidth: 1,
     borderColor: "#172554",
-    borderRadius: 8,
-    backgroundColor: "#ffffff",
-  },
+    borderRadius: 10,
+    backgroundColor: "#ffffff",},
 
   selectedOption: {
-    backgroundColor: "#172554",
-  },
+    backgroundColor: "#172554",},
 
   optionText: {
     color: "#172554",
-    fontWeight: "600",
-  },
+    fontWeight: "600",},
 
   selectedOptionText: {
-    color: "#ffffff",
-  },
+    color: "#ffffff",},
 
   summaryCard: {
     marginTop: 5,
     padding: 18,
-    borderRadius: 12,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 
   summaryTitle: {
     marginBottom: 12,
     fontSize: 20,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   summaryText: {
     marginBottom: 7,
     fontSize: 15,
-    color: "#444444",
-  },
+    color: "#444444",},
 
   total: {
     marginTop: 12,
     fontSize: 23,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   orderButton: {
     marginTop: 20,
     minHeight: 54,
     justifyContent: "center",
     padding: 16,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   disabledButton: {
-    backgroundColor: "#64748b",
-  },
+    backgroundColor: "#64748b",},
 
   loadingRow: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 10,
-  },
+    gap: 10,},
 
   buttonText: {
     color: "#ffffff",
     fontSize: 16,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
+    fontWeight: "700",
+    textAlign: "center",},
 });

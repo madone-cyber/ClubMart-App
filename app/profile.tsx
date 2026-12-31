@@ -1,8 +1,8 @@
+import { showAlert } from "../lib/alert";
 import { useEffect, useState } from "react";
 
 import {
   ActivityIndicator,
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -45,7 +45,7 @@ export default function ProfileScreen() {
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
-      Alert.alert(
+      showAlert(
         "Login Required",
         "Please log in again."
       );
@@ -83,7 +83,7 @@ export default function ProfileScreen() {
     } catch (error) {
       console.log("LOAD PROFILE ERROR:", error);
 
-      Alert.alert(
+      showAlert(
         "Error",
         "Unable to load your profile."
       );
@@ -94,7 +94,7 @@ export default function ProfileScreen() {
 
   async function handleSaveProfile() {
     if (!name.trim()) {
-      Alert.alert(
+      showAlert(
         "Name Required",
         "Please enter your full name."
       );
@@ -103,7 +103,7 @@ export default function ProfileScreen() {
     }
 
     if (!studentId.trim()) {
-      Alert.alert(
+      showAlert(
         "Student ID Required",
         "Please enter your student ID."
       );
@@ -112,7 +112,7 @@ export default function ProfileScreen() {
     }
 
     if (!phone.trim()) {
-      Alert.alert(
+      showAlert(
         "Phone Required",
         "Please enter your phone number."
       );
@@ -123,7 +123,7 @@ export default function ProfileScreen() {
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
-      Alert.alert(
+      showAlert(
         "Login Required",
         "Please log in again."
       );
@@ -148,7 +148,7 @@ export default function ProfileScreen() {
         displayName: name.trim(),
       });
 
-      Alert.alert(
+      showAlert(
         "Profile Updated",
         "Your profile has been saved successfully."
       );
@@ -159,7 +159,7 @@ export default function ProfileScreen() {
         error.message
       );
 
-      Alert.alert(
+      showAlert(
         "Update Failed",
         error.message ??
         "Unable to update your profile."
@@ -170,7 +170,7 @@ export default function ProfileScreen() {
   }
 
   async function handleLogout() {
-    Alert.alert(
+    showAlert(
       "Logout",
       "Are you sure you want to log out?",
       [
@@ -186,7 +186,7 @@ export default function ProfileScreen() {
               await signOut(auth);
               router.replace("/");
             } catch {
-              Alert.alert(
+              showAlert(
                 "Logout Failed",
                 "Unable to log out."
               );
@@ -324,19 +324,20 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   container: {
     padding: 20,
     paddingBottom: 40,
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
   },
 
   header: {
     alignItems: "center",
     marginTop: 20,
-    marginBottom: 24,
-  },
+    marginBottom: 24,},
 
   avatar: {
     width: 90,
@@ -344,40 +345,37 @@ const styles = StyleSheet.create({
     borderRadius: 45,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#172554",
-  },
+    backgroundColor: "#172554",},
 
   avatarText: {
     color: "#ffffff",
     fontSize: 38,
-    fontWeight: "bold",
-  },
+    fontWeight: "700",},
 
   title: {
     marginTop: 14,
     fontSize: 29,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   subtitle: {
     marginTop: 6,
     fontSize: 15,
-    color: "#555555",
-  },
+    color: "#555555",},
 
   card: {
     padding: 20,
-    borderRadius: 14,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
   },
 
   label: {
     marginBottom: 7,
     fontSize: 15,
-    fontWeight: "bold",
-    color: "#172554",
-  },
+    fontWeight: "700",
+    color: "#172554",},
 
   input: {
     height: 50,
@@ -385,57 +383,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: "#cbd5e1",
-    borderRadius: 9,
+    borderRadius: 10,
     backgroundColor: "#ffffff",
     color: "#111827",
-    fontSize: 15,
-  },
+    fontSize: 15,},
 
   disabledInput: {
     backgroundColor: "#e5e7eb",
-    color: "#6b7280",
-  },
+    color: "#6b7280",},
 
   emailNote: {
     marginTop: -9,
     marginBottom: 18,
     color: "#6b7280",
-    fontSize: 12,
-  },
+    fontSize: 12,},
 
   saveButton: {
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#172554",
-  },
+    borderRadius: 10,
+    backgroundColor: "#172554",},
 
   disabledButton: {
-    opacity: 0.6,
-  },
+    opacity: 0.6,},
 
   logoutButton: {
     marginTop: 18,
     padding: 15,
-    borderRadius: 9,
-    backgroundColor: "#b91c1c",
-  },
+    borderRadius: 10,
+    backgroundColor: "#b91c1c",},
 
   buttonText: {
     color: "#ffffff",
     textAlign: "center",
     fontSize: 16,
-    fontWeight: "bold",
-  },
+    fontWeight: "700",},
 
   loadingContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#eef1f5",
-  },
+    backgroundColor: "#fafafa",},
 
   loadingText: {
     marginTop: 12,
-    color: "#555555",
-  },
+    color: "#555555",},
 });
