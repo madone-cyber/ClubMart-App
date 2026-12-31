@@ -86,6 +86,8 @@ export default function ProductDetailsScreen() {
             .includes("shirt")
         ) {
           setSelectedSize("S");
+        } else if (loadedProduct.category === "Shoes") {
+          setSelectedSize("38");
         } else {
           setSelectedSize("Standard");
         }
@@ -117,6 +119,10 @@ export default function ProductDetailsScreen() {
       product.category.toLowerCase().includes("shirt")
     ) {
       return ["S", "M", "L", "XL", "XXL"];
+    }
+
+    if (product.category === "Shoes") {
+      return ["38", "39", "40", "41", "42", "43", "44", "45"];
     }
 
     return ["Standard"];

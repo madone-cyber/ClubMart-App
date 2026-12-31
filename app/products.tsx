@@ -36,13 +36,6 @@ type Product = {
   sizes?: string[];
 };
 
-const categories = [
-  "All",
-  "Shirt",
-  "Lanyard",
-  "Bag",
-  "Sticker",
-];
 
 export default function ProductsScreen() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -159,7 +152,7 @@ export default function ProductsScreen() {
 
             <FlatList
               horizontal
-              data={categories}
+              data={["All", ...new Set(products.map((p) => p.category).filter(Boolean))]}
               keyExtractor={(item) => item}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.categoryList}

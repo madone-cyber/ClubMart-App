@@ -1,3 +1,4 @@
+import { detectCategory } from "../lib/categories";
 import { Ionicons } from "@expo/vector-icons";
 import { adminStyles as styles } from "../lib/adminStyles";
 import { showAlert } from "../lib/alert";
@@ -41,12 +42,6 @@ type Product = {
   image: string;
 };
 
-const categories = [
-  "Shirt",
-  "Lanyard",
-  "Bag",
-  "Sticker",
-];
 
 const CLOUDINARY_CLOUD_NAME = "gqvbtkfn";
 const CLOUDINARY_UPLOAD_PRESET = "ClubMart_upload";
@@ -188,15 +183,7 @@ export default function AdminProductsScreen() {
       return false;
     }
 
-    if (!categories.includes(category)) {
-      showAlert(
-        "Invalid Category",
-        "Please select a valid product category."
-      );
-
-      return false;
-    }
-
+    
 
     if (cleanDescription.length > 0 && cleanDescription.length > 300) {
       showAlert(
@@ -396,7 +383,7 @@ export default function AdminProductsScreen() {
       const productData = {
         name: formatWords(name),
         club: formatWords(club),
-        category,
+        category: detectCategory(category),
         description: description
           .trim()
           .replace(/\s+/g, " "),
@@ -608,32 +595,16 @@ export default function AdminProductsScreen() {
                   Category *
                 </Text>
 
-                <View style={styles.categoryContainer}>
-                  {categories.map((item) => (
-                    <TouchableOpacity
-                      key={item}
-                      style={[
-                        styles.categoryButton,
-                        category === item &&
-                          styles.selectedCategoryButton,
-                      ]}
-                      onPress={() =>
-                        setCategory(item)
-                      }
-                      disabled={loading}
-                    >
-                      <Text
-                        style={[
-                          styles.categoryText,
-                          category === item &&
-                            styles.selectedCategoryText,
-                        ]}
-                      >
-                        {item}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g. club t-shirt, kasut, lanyard"
+                  value={category}
+                  onChangeText={setCategory}
+                  editable={!loading}
+                />
+                {!!category.trim() && (
+                  <Text style={styles.infoText}>Detected category: {detectCategory(category)}</Text>
+                )}
 
                 <Text style={styles.label}>
                   Description (Optional)
