@@ -1,38 +1,76 @@
 # ClubMart
 
-A campus club merchandise app prototype for UiTM Raub students, built with React Native and Expo. Students can browse official club merchandise, view product details and add items to a cart.
+A web store for campus club merchandise, built for UiTM Raub students.
 
-> **Status:** prototype. Checkout, order history and the profile page are not built yet. Product data is stored locally in the app.
+**Live demo:** https://clubmart-28927.web.app
 
+| Demo account (student) | |
+|---|---|
+| Email | `demo@clubmart.test` |
+| Password | `demo123` |
 
 ## Features
 
-- Login and student sign-up (name, student ID, email, phone, password)
-- Home menu with shortcuts to merchandise, cart, profile and orders
-- Merchandise list with search and category filters (shirt, lanyard, bag, sticker)
-- Product details with price and stock
-- Shopping cart with item quantities and totals
+**Students**
+- Sign up and log in
+- Browse, search and filter merchandise
+- Choose sizes, add to cart and place orders
+- Track order status and edit their profile
 
-## Tech stack
+**Admins**
+- Dashboard with product, order, student and revenue figures
+- Add, edit and delete products with photo upload
+- Automatic category detection from what the admin types
+- Approve, complete or reject orders, with filters, search and history
+- Manage user details and roles
 
-React Native, Expo (Expo Router), TypeScript
+## Built with
+
+- Expo (React Native) with Expo Router and TypeScript
+- Firebase Authentication, Cloud Firestore and Firebase Hosting
+- Cloudinary for product images
+
+## Screenshots
+
+| Home | Shop | Product details |
+|---|---|---|
+| ![Home](screenshots/home.png) | ![Shop](screenshots/shop.png) | ![Product details](screenshots/product.png) |
+
+| Admin dashboard | Manage orders |
+|---|---|
+| ![Dashboard](screenshots/dashboard.png) | ![Orders](screenshots/orders.png) |
 
 ## Run it locally
 
 ```bash
+git clone https://github.com/madone-cyber/ClubMart-App.git
+cd ClubMart-App
 npm install
-npx expo start
 ```
 
-Press `w` to open it in the browser, or scan the QR code with the Expo Go app on your phone.
+Create a `.env` file in the project folder:
 
-## Planned
+```
+EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key
+```
 
-- Checkout and order history
-- Profile page
-- Admin side for managing merchandise
-- A real backend instead of local data
+Then start the web app:
 
-## Author
+```bash
+npx expo start --web
+```
 
-Mohammad Ahmadi, [LinkedIn](https://www.linkedin.com/in/mohammad-ahmadi-963833378)
+To use your own backend, replace the settings in `firebase/firebaseConfig.ts` and add your own Firestore security rules.
+
+## Deploy
+
+```bash
+npx expo export -p web
+firebase deploy --only hosting
+```
+
+## Known limitations
+
+- Order totals are calculated in the app and are not verified by a server.
+- The cart is not saved after a page refresh.
+- No online payment gateway is connected.
