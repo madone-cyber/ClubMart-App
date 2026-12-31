@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { showAlert } from "../lib/alert";
 import { useEffect, useState } from "react";
 
@@ -301,6 +302,7 @@ export default function ProfileScreen() {
             disabled={saving}
           >
             <Text style={styles.buttonText}>
+<Ionicons name="save-outline" size={16} />{"  "}
               {saving
                 ? "Saving..."
                 : "Save Changes"}
@@ -313,6 +315,7 @@ export default function ProfileScreen() {
           onPress={handleLogout}
         >
           <Text style={styles.buttonText}>
+<Ionicons name="log-out-outline" size={16} />{"  "}
             Logout
           </Text>
         </TouchableOpacity>

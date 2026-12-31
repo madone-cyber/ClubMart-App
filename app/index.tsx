@@ -1,3 +1,5 @@
+import { PasswordInput } from "../lib/PasswordInput";
+import { Ionicons } from "@expo/vector-icons";
 import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -132,13 +134,12 @@ export default function LoginScreen() {
 
         <Text style={styles.label}>Password</Text>
 
-        <TextInput
+        <PasswordInput
           style={styles.input}
           placeholder="Enter your password"
           placeholderTextColor="#808080"
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
           editable={!loading}
         />
 
@@ -151,6 +152,7 @@ export default function LoginScreen() {
           disabled={loading}
         >
           <Text style={styles.buttonText}>
+<Ionicons name="log-in-outline" size={16} />{"  "}
             {loading ? "Logging In..." : "Login"}
           </Text>
         </TouchableOpacity>
@@ -160,6 +162,7 @@ export default function LoginScreen() {
           disabled={loading}
         >
           <Text style={styles.signupLink}>
+<Ionicons name="person-add-outline" size={16} />{"  "}
             Don&apos;t have an account? Sign Up
           </Text>
         </TouchableOpacity>

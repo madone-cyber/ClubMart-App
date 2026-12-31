@@ -1,20 +1,31 @@
-import { showAlert } from "../lib/alert";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { signOut } from "firebase/auth";
+import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
+import { useEffect, useState } from "react";
+import { Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
+import { useCart } from "../context/CartContext";
+import { auth, db } from "../firebase/firebaseConfig";
+import { showAlert } from "../lib/alert";
 
-import {
-  Image,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-
-import { auth } from "../firebase/firebaseConfig";
+type Product = { id: string; name: string; club: string; price: number; image?: string };
 
 export default function HomeScreen() {
+  const { width } = useWindowDimensions();
+  const wide = width >= 700;
+  const { cartCount } = useCart();
+  const [featured, setFeatured] = useState<Product[]>([]);
+
+  useEffect(
+    () =>
+      onSnapshot(
+        query(collection(db, "products"), orderBy("createdAt", "desc"), limit(4)),
+        (snap) => setFeatured(snap.docs.map((d) => ({ ...(d.data() as Product), id: d.id }))),
+        (error) => console.log("FEATURED ERROR:", error)
+      ),
+    []
+  );
+
   function handleLogout() {
     showAlert(
       "Logout",
@@ -43,211 +54,83 @@ export default function HomeScreen() {
     );
   }
 
+  const links = [
+    { label: "Shop", icon: "shirt-outline", onPress: () => router.push("/products") },
+    { label: cartCount ? `Cart (${cartCount})` : "Cart", icon: "cart-outline", onPress: () => router.push("/cart") },
+    { label: "Orders", icon: "receipt-outline", onPress: () => router.push("/orders") },
+    { label: "Profile", icon: "person-outline", onPress: () => router.push("/profile") },
+    { label: "Logout", icon: "log-out-outline", onPress: handleLogout },
+  ] as const;
+
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <Image
-            source={require("../assets/images/icon.png")}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
+      <View style={styles.nav}>
+        <View style={[styles.navInner, !wide && { flexDirection: "column", gap: 10 }]}>
+          <Text style={styles.brand}>ClubMart</Text>
+          <View style={styles.links}>
+            {links.map((link) => (
+              <TouchableOpacity key={link.icon} style={styles.link} onPress={link.onPress}>
+                <Ionicons name={link.icon} size={20} color="#172554" />
+                <Text style={styles.linkText}>{link.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </View>
 
-          <Text style={styles.appName}>ClubMart</Text>
-
-          <Text style={styles.welcome}>
-            Welcome, Student!
-          </Text>
-
-          <Text style={styles.subtitle}>
-            Browse official campus club merchandise.
-          </Text>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={[styles.banner, wide && { padding: 48 }]}>
+          <Text style={[styles.bannerTitle, wide && { fontSize: 36 }]}>Support your campus club</Text>
+          <Text style={styles.bannerText}>Official shirts, lanyards, bags and more.</Text>
+          <TouchableOpacity style={styles.bannerButton} onPress={() => router.push("/products")}>
+            <Text style={styles.bannerButtonText}>Shop now</Text>
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.promotion}>
-          <Text style={styles.promotionTitle}>
-            Support Your Campus Club
-          </Text>
-
-          <Text style={styles.promotionText}>
-            Purchase official shirts, lanyards, bags and
-            other merchandise.
-          </Text>
+        <Text style={styles.sectionTitle}>Featured products</Text>
+        {featured.length === 0 && <Text style={styles.muted}>No products yet.</Text>}
+        <View style={styles.grid}>
+          {featured.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              style={[styles.card, { width: wide ? "23.5%" : "48%" }]}
+              onPress={() => router.push({ pathname: "/product-details", params: { id: item.id } })}
+            >
+              <Image
+                source={item.image?.startsWith("http") ? { uri: item.image } : require("../assets/images/tshirt.png")}
+                style={styles.image}
+                resizeMode="cover"
+              />
+              <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
+              <Text style={styles.muted} numberOfLines={1}>{item.club}</Text>
+              <Text style={styles.price}>RM {Number(item.price).toFixed(2)}</Text>
+            </TouchableOpacity>
+          ))}
         </View>
-
-        <Text style={styles.sectionTitle}>
-          Main Menu
-        </Text>
-
-        <TouchableOpacity
-          style={styles.menuCard}
-          activeOpacity={0.8}
-          onPress={() => router.push("/products")}
-        >
-          <Text style={styles.menuTitle}>
-            View Merchandise
-          </Text>
-
-          <Text style={styles.menuDescription}>
-            Browse all available club products.
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.menuCard}
-          activeOpacity={0.8}
-          onPress={() => router.push("/profile")}
-        >
-          <Text style={styles.menuTitle}>
-            My Profile
-          </Text>
-
-          <Text style={styles.menuDescription}>
-            View and update your account information.
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.menuCard}
-          activeOpacity={0.8}
-          onPress={() => router.push("/cart")}
-        >
-          <Text style={styles.menuTitle}>
-            Shopping Cart
-          </Text>
-
-          <Text style={styles.menuDescription}>
-            View the products you selected.
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.menuCard}
-          activeOpacity={0.8}
-          onPress={() => router.push("/orders")}
-        >
-          <Text style={styles.menuTitle}>
-            My Orders
-          </Text>
-
-          <Text style={styles.menuDescription}>
-            Check your previous and current orders.
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.logoutButton}
-          activeOpacity={0.8}
-          onPress={handleLogout}
-        >
-          <Text style={styles.logoutText}>
-            Logout
-          </Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#fafafa",},
-
-  container: {
-    flexGrow: 1,
-    padding: 22,
-    paddingBottom: 40,
-    width: "100%",
-    maxWidth: 480,
-    alignSelf: "center",
-  },
-
-  header: {
-    marginTop: 10,
-    marginBottom: 25,
-    alignItems: "center",},
-
-  logoImage: {
-    width: 100,
-    height: 100,},
-
-  appName: {
-    marginTop: 5,
-    fontSize: 32,
-    fontWeight: "700",
-    textAlign: "center",
-    color: "#172554",},
-
-  welcome: {
-    marginTop: 12,
-    fontSize: 22,
-    fontWeight: "700",
-    textAlign: "center",
-    color: "#222222",},
-
-  subtitle: {
-    marginTop: 5,
-    fontSize: 15,
-    textAlign: "center",
-    color: "#555555",},
-
-  promotion: {
-    padding: 20,
-    borderRadius: 10,
-    backgroundColor: "#172554",},
-
-  promotionTitle: {
-    fontSize: 21,
-    fontWeight: "700",
-    color: "#ffffff",},
-
-  promotionText: {
-    marginTop: 8,
-    fontSize: 15,
-    lineHeight: 22,
-    color: "#e5e7eb",},
-
-  sectionTitle: {
-    marginTop: 28,
-    marginBottom: 14,
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#222222",},
-
-  menuCard: {
-    marginBottom: 14,
-    padding: 18,
-    borderRadius: 10,
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#e5e7eb",
-  },
-
-  menuTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#172554",},
-
-  menuDescription: {
-    marginTop: 6,
-    fontSize: 14,
-    lineHeight: 20,
-    color: "#555555",},
-
-  logoutButton: {
-    marginTop: 15,
-    marginBottom: 25,
-    padding: 15,
-    borderRadius: 10,
-    backgroundColor: "#b91c1c",},
-
-  logoutText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "700",
-    textAlign: "center",},
+  screen: { flex: 1, backgroundColor: "#fafafa" },
+  nav: { backgroundColor: "#ffffff", borderBottomWidth: 1, borderColor: "#e5e7eb", padding: 14 },
+  navInner: { width: "100%", maxWidth: 1040, alignSelf: "center", flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  brand: { fontSize: 20, fontWeight: "700", color: "#172554" },
+  links: { flexDirection: "row", gap: 18 },
+  link: { alignItems: "center", gap: 2 },
+  linkText: { fontSize: 12, color: "#172554" },
+  container: { width: "100%", maxWidth: 1040, alignSelf: "center", padding: 18, paddingBottom: 48 },
+  banner: { backgroundColor: "#172554", borderRadius: 14, padding: 24, marginBottom: 28 },
+  bannerTitle: { color: "#ffffff", fontSize: 26, fontWeight: "700" },
+  bannerText: { color: "#cbd5e1", fontSize: 15, marginTop: 8, marginBottom: 18 },
+  bannerButton: { backgroundColor: "#ffffff", alignSelf: "flex-start", borderRadius: 10, paddingVertical: 11, paddingHorizontal: 20 },
+  bannerButtonText: { color: "#172554", fontWeight: "700" },
+  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111827", marginBottom: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", gap: "2%", rowGap: 12 },
+  card: { backgroundColor: "#ffffff", borderWidth: 1, borderColor: "#e5e7eb", borderRadius: 12, padding: 10 },
+  image: { width: "100%", aspectRatio: 1, borderRadius: 8, marginBottom: 8 },
+  name: { fontWeight: "600", color: "#111827" },
+  muted: { color: "#6b7280", fontSize: 13, marginTop: 2 },
+  price: { color: "#172554", fontWeight: "700", marginTop: 6 },
 });

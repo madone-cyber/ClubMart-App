@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { showAlert } from "../lib/alert";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 
 import { doc, getDoc } from "firebase/firestore";
@@ -38,6 +40,7 @@ export default function ProductDetailsScreen() {
   const [loading, setLoading] = useState(true);
 
   const { addToCart, cartItems } = useCart();
+  const wide = useWindowDimensions().width >= 800;
 
   useEffect(() => {
     async function loadProduct() {
@@ -240,11 +243,15 @@ export default function ProductDetailsScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Image
-          source={getProductImage()}
-          style={styles.productImage}
-        />
+      <ScrollView contentContainerStyle={[styles.container, { maxWidth: wide ? 1000 : 480 }]}>
+        <View style={wide ? { flexDirection: "row", gap: 32, alignItems: "flex-start" } : undefined}>
+        <View style={wide ? { flex: 1 } : undefined}>
+          <Image
+            source={getProductImage()}
+            style={[styles.productImage, { width: "100%", height: undefined, aspectRatio: 1 }]}
+          />
+        </View>
+        <View style={wide ? { flex: 1 } : undefined}>
 
         <Text style={styles.productName}>
           {product.name}
@@ -369,11 +376,14 @@ export default function ProductDetailsScreen() {
           disabled={product.stock <= 0}
         >
           <Text style={styles.buttonText}>
+<Ionicons name="cart-outline" size={16} />{"  "}
             {product.stock > 0
               ? "Add to Cart"
               : "Out of Stock"}
           </Text>
         </TouchableOpacity>
+        </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
