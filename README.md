@@ -7,7 +7,7 @@ A web store for campus club merchandise, built for UiTM Raub students.
 | Demo account (student) | |
 |---|---|
 | Email | `demo@clubmart.test` |
-| Password | `ADD_DEMO_PASSWORD` |
+| Password | `demo123` |
 
 ## Features
 
