@@ -24,7 +24,7 @@
       "package": "com.madone_16.ClubMart"
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

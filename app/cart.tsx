@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import {
@@ -54,6 +55,7 @@ export default function CartScreen() {
           onPress={() => router.push("/products")}
         >
           <Text style={styles.buttonText}>
+<Ionicons name="search-outline" size={16} />{"  "}
             Browse Merchandise
           </Text>
         </TouchableOpacity>
@@ -139,6 +141,7 @@ export default function CartScreen() {
               }
             >
               <Text style={styles.removeText}>
+<Ionicons name="trash-outline" size={16} />{"  "}
                 Remove Item
               </Text>
             </TouchableOpacity>
@@ -155,6 +158,7 @@ export default function CartScreen() {
               onPress={ () => router.push ("/checkout")}
             >
               <Text style={styles.buttonText}>
+<Ionicons name="card-outline" size={16} />{"  "}
                 Proceed to Checkout
               </Text>
             </TouchableOpacity>

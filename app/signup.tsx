@@ -1,3 +1,5 @@
+import { PasswordInput } from "../lib/PasswordInput";
+import { Ionicons } from "@expo/vector-icons";
 import { showAlert } from "../lib/alert";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -188,23 +190,21 @@ export default function SignUpScreen() {
           editable={!loading}
         />
 
-        <TextInput
+        <PasswordInput
           style={styles.input}
           placeholder="Password"
           placeholderTextColor="#808080"
           value={password}
           onChangeText={setPassword}
-          secureTextEntry
           editable={!loading}
         />
 
-        <TextInput
+        <PasswordInput
           style={styles.input}
           placeholder="Confirm Password"
           placeholderTextColor="#808080"
           value={confirmPassword}
           onChangeText={setConfirmPassword}
-          secureTextEntry
           editable={!loading}
         />
 
@@ -217,6 +217,7 @@ export default function SignUpScreen() {
           disabled={loading}
         >
           <Text style={styles.buttonText}>
+<Ionicons name="person-add-outline" size={16} />{"  "}
             {loading
               ? "Creating Account..."
               : "Create Account"}
@@ -228,6 +229,7 @@ export default function SignUpScreen() {
           disabled={loading}
         >
           <Text style={styles.backLink}>
+<Ionicons name="log-in-outline" size={16} />{"  "}
             Already have an account? Login
           </Text>
         </TouchableOpacity>

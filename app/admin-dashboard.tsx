@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { adminStyles as styles } from "../lib/adminStyles";
 import { showAlert } from "../lib/alert";
 import { useCallback, useState } from "react";
@@ -203,7 +204,9 @@ export default function AdminDashboardScreen() {
           </View>
         </View>
 
-        <View style={styles.card}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+<View style={[styles.card, { flexGrow: 1, flexBasis: 240 }]}>
+          <Ionicons name="shirt-outline" size={26} color="#172554" />
           <Text style={styles.cardTitle}>
             Merchandise Management
           </Text>
@@ -219,12 +222,14 @@ export default function AdminDashboardScreen() {
             }
           >
             <Text style={styles.buttonText}>
+<Ionicons name="shirt-outline" size={16} />{"  "}
               Manage Products
             </Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.card}>
+        <View style={[styles.card, { flexGrow: 1, flexBasis: 240 }]}>
+          <Ionicons name="receipt-outline" size={26} color="#172554" />
           <Text style={styles.cardTitle}>
             Order Management
           </Text>
@@ -240,9 +245,22 @@ export default function AdminDashboardScreen() {
             }
           >
             <Text style={styles.buttonText}>
+<Ionicons name="receipt-outline" size={16} />{"  "}
               Manage Orders
             </Text>
           </TouchableOpacity>
+        </View>
+
+        <View style={[styles.card, { flexGrow: 1, flexBasis: 240 }]}>
+          <Ionicons name="people-outline" size={26} color="#172554" />
+          <Text style={styles.cardTitle}>User Management</Text>
+          <Text style={styles.cardDescription}>View accounts and change roles.</Text>
+          <TouchableOpacity style={styles.button} onPress={() => router.push("/admin-users")}>
+            <Text style={styles.buttonText}>
+<Ionicons name="people-outline" size={16} />{"  "}Manage Users</Text>
+          </TouchableOpacity>
+        </View>
+
         </View>
 
         <TouchableOpacity
@@ -251,6 +269,7 @@ export default function AdminDashboardScreen() {
           disabled={loading}
         >
           <Text style={styles.refreshText}>
+<Ionicons name="refresh-outline" size={16} />{"  "}
             {loading
               ? "Refreshing..."
               : "Refresh Dashboard"}
@@ -262,6 +281,7 @@ export default function AdminDashboardScreen() {
           onPress={handleLogout}
         >
           <Text style={styles.buttonText}>
+<Ionicons name="log-out-outline" size={16} />{"  "}
             Logout
           </Text>
         </TouchableOpacity>

@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -241,6 +242,7 @@ export default function ProductsScreen() {
                 }
               >
                 <Text style={styles.buttonText}>
+<Ionicons name="eye-outline" size={16} />{"  "}
                   View Details
                 </Text>
               </TouchableOpacity>

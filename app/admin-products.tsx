@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { adminStyles as styles } from "../lib/adminStyles";
 import { showAlert } from "../lib/alert";
 import { useEffect, useMemo, useState } from "react";
@@ -706,6 +707,7 @@ export default function AdminProductsScreen() {
                   <Text
                     style={styles.imagePickerButtonText}
                   >
+<Ionicons name="image-outline" size={16} />{"  "}
                     {previewImage
                       ? "Choose Another Image"
                       : "Select Image From Gallery"}
@@ -730,6 +732,7 @@ export default function AdminProductsScreen() {
                       <Text
                         style={styles.removeImageText}
                       >
+<Ionicons name="trash-outline" size={16} />{"  "}
                         Remove Image
                       </Text>
                     </TouchableOpacity>
@@ -777,6 +780,7 @@ export default function AdminProductsScreen() {
                     disabled={loading}
                   >
                     <Text style={styles.cancelText}>
+<Ionicons name="create-outline" size={16} />{"  "}
                       Cancel Editing
                     </Text>
                   </TouchableOpacity>
@@ -864,6 +868,7 @@ export default function AdminProductsScreen() {
                     disabled={isDeleting || loading}
                   >
                     <Text style={styles.buttonText}>
+<Ionicons name="create-outline" size={16} />{"  "}
                       Edit
                     </Text>
                   </TouchableOpacity>
@@ -886,6 +891,7 @@ export default function AdminProductsScreen() {
                       />
                     ) : (
                       <Text style={styles.buttonText}>
+<Ionicons name="trash-outline" size={16} />{"  "}
                         Delete
                       </Text>
                     )}

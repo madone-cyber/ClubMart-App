@@ -1,389 +1,143 @@
+import { Ionicons } from "@expo/vector-icons";
+import { collection, doc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, updateDoc } from "firebase/firestore";
+import { useEffect, useState } from "react";
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { db } from "../firebase/firebaseConfig";
 import { adminStyles as styles } from "../lib/adminStyles";
 import { showAlert } from "../lib/alert";
-import { useEffect, useState } from "react";
 
-import {
-  ActivityIndicator,
-  FlatList,
-  SafeAreaView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-
-import {
-  collection,
-  doc,
-  onSnapshot,
-  orderBy,
-  query,
-  serverTimestamp,
-  updateDoc,
-} from "firebase/firestore";
-
-import { db } from "../firebase/firebaseConfig";
-
-type OrderItem = {
-  productId: string;
-  name: string;
-  size?: string;
-  price: number;
-  quantity: number;
-  subtotal?: number;
+const FILTERS = ["All", "Pending", "Approved", "Completed", "Rejected", "History"];
+const BADGES: Record<string, object> = {
+  Pending: styles.pendingBadge,
+  Approved: styles.approvedBadge,
+  Completed: styles.completedBadge,
+  Rejected: styles.rejectedBadge,
 };
 
-type Order = {
-  id: string;
-  customerName: string;
-  studentId: string;
-  phone?: string;
-  customerEmail?: string;
-  totalAmount: number;
-  totalItems?: number;
-  paymentMethod: string;
-  deliveryMethod: string;
-  status: string;
-  items: OrderItem[];
-  createdAt?: {
-    toDate: () => Date;
-  };
-};
+export default function AdminOrders() {
+  const [orders, setOrders] = useState<any[]>([]);
+  const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
 
-export default function AdminOrdersScreen() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  useEffect(
+    () =>
+      onSnapshot(
+        query(collection(db, "orders"), orderBy("createdAt", "desc")),
+        (snap) => setOrders(snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
+        (error) => showAlert("Unable to load orders", error.message)
+      ),
+    []
+  );
 
-  useEffect(() => {
-    const ordersQuery = query(
-      collection(db, "orders"),
-      orderBy("createdAt", "desc")
-    );
+  // "History" holds orders the admin deleted; the other tabs hide them
+  const inTab = (o: any, tab: string) =>
+    tab === "History" ? !!o.archived : !o.archived && (tab === "All" || o.status === tab);
 
-    const unsubscribe = onSnapshot(
-      ordersQuery,
-      (snapshot) => {
-        const orderList = snapshot.docs.map((orderDocument) => ({
-          id: orderDocument.id,
-          ...(orderDocument.data() as Omit<Order, "id">),
-        }));
+  const shown = orders.filter(
+    (o) =>
+      inTab(o, filter) &&
+      [o.id, o.customerName, o.studentId, o.customerEmail].join(" ").toLowerCase().includes(search.trim().toLowerCase())
+  );
 
-        setOrders(orderList);
-        setLoading(false);
-      },
-      (error) => {
-        console.log("ADMIN ORDER ERROR:", error);
+  function confirm(title: string, message: string, action: () => Promise<unknown>) {
+    showAlert(title, message, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Confirm", onPress: () => { action().catch((e) => showAlert("Update Failed", e.message)); } },
+    ]);
+  }
 
-        showAlert(
-          "Error",
-          "Unable to load orders."
-        );
-
-        setLoading(false);
+  // rejecting an order puts its items back into stock
+  const reject = (order: any) =>
+    runTransaction(db, async (tx) => {
+      const orderRef = doc(db, "orders", order.id);
+      const current = (await tx.get(orderRef)).data();
+      if (!current || current.status === "Rejected" || current.status === "Completed") return;
+      const totals = new Map<string, number>();
+      (current.items ?? []).forEach((i: any) => totals.set(i.productId, (totals.get(i.productId) ?? 0) + i.quantity));
+      const restock = [];
+      for (const [id, quantity] of totals) {
+        const ref = doc(db, "products", id);
+        const snap = await tx.get(ref);
+        if (snap.exists()) restock.push({ ref, stock: Number(snap.data().stock ?? 0) + quantity });
       }
-    );
+      restock.forEach(({ ref, stock }) => tx.update(ref, { stock, updatedAt: serverTimestamp() }));
+      tx.update(orderRef, { status: "Rejected", updatedAt: serverTimestamp() });
+    });
 
-    return unsubscribe;
-  }, []);
+  const change = (order: any, data: object) =>
+    updateDoc(doc(db, "orders", order.id), { ...data, updatedAt: serverTimestamp() });
 
-  function formatDate(order: Order) {
-    if (!order.createdAt) {
-      return "Processing...";
-    }
-
-    return order.createdAt.toDate().toLocaleString();
-  }
-
-  function getStatusStyle(status: string) {
-    const normalizedStatus = status?.toLowerCase();
-
-    if (normalizedStatus === "approved") {
-      return styles.approvedBadge;
-    }
-
-    if (normalizedStatus === "completed") {
-      return styles.completedBadge;
-    }
-
-    if (normalizedStatus === "rejected") {
-      return styles.rejectedBadge;
-    }
-
-    return styles.pendingBadge;
-  }
-
-  async function updateOrderStatus(
-    orderId: string,
-    newStatus: string
-  ) {
-    try {
-      setUpdatingId(orderId);
-
-      await updateDoc(
-        doc(db, "orders", orderId),
-        {
-          status: newStatus,
-          updatedAt: serverTimestamp(),
-        }
-      );
-
-      showAlert(
-        "Order Updated",
-        `Order status changed to ${newStatus}.`
-      );
-    } catch (error) {
-      console.log("UPDATE STATUS ERROR:", error);
-
-      showAlert(
-        "Update Failed",
-        "Unable to update the order status."
-      );
-    } finally {
-      setUpdatingId(null);
-    }
-  }
-
-  function confirmStatusUpdate(
-    orderId: string,
-    newStatus: string
-  ) {
-    showAlert(
-      "Update Order",
-      `Change this order to ${newStatus}?`,
-      [
-        {
-          text: "Cancel",
-          style: "cancel",
-        },
-        {
-          text: "Confirm",
-          onPress: () =>
-            updateOrderStatus(orderId, newStatus),
-        },
-      ]
-    );
-  }
-
-  if (loading) {
+  function actionButton(label: string, icon: any, style: object, onPress: () => void) {
     return (
-      <SafeAreaView style={styles.loadingContainer}>
-        <ActivityIndicator
-          size="large"
-          color="#172554"
-        />
-
-        <Text style={styles.loadingText}>
-          Loading orders...
-        </Text>
-      </SafeAreaView>
-    );
-  }
-
-  if (orders.length === 0) {
-    return (
-      <SafeAreaView style={styles.emptyContainer}>
-        <Text style={styles.emptyTitle}>
-          No Orders
-        </Text>
-
-        <Text style={styles.emptyText}>
-          Student orders will appear here.
-        </Text>
-      </SafeAreaView>
+      <TouchableOpacity style={[styles.statusButton, style]} onPress={onPress}>
+        <Text style={styles.buttonText}><Ionicons name={icon} size={16} /> {label}</Text>
+      </TouchableOpacity>
     );
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <FlatList
-        data={orders}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.container}
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <Text style={styles.pageTitle}>
-              Manage Orders
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+      <TextInput style={styles.input} placeholder="Search name, student ID or order ID" value={search} onChangeText={setSearch} />
+      <View style={[styles.categoryContainer, { marginTop: 0, marginBottom: 16 }]}>
+        {FILTERS.map((tab) => (
+          <TouchableOpacity key={tab} style={[styles.categoryButton, filter === tab && styles.selectedCategoryButton]} onPress={() => setFilter(tab)}>
+            <Text style={[styles.categoryText, filter === tab && styles.selectedCategoryText]}>
+              {tab} ({orders.filter((o) => inTab(o, tab)).length})
             </Text>
-
-            <Text style={styles.subtitle}>
-              Review and update student orders.
-            </Text>
-          </View>
-        }
-        renderItem={({ item }) => {
-          const isUpdating = updatingId === item.id;
-
-          return (
-            <View style={styles.card}>
-              <View style={styles.topRow}>
-                <View style={styles.orderHeader}>
-                  <Text style={styles.orderId}>
-                    Order #{item.id.slice(0, 8).toUpperCase()}
-                  </Text>
-
-                  <Text style={styles.date}>
-                    {formatDate(item)}
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    styles.statusBadge,
-                    getStatusStyle(item.status),
-                  ]}
-                >
-                  <Text style={styles.statusText}>
-                    {item.status || "Pending"}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.divider} />
-
-              <Text style={styles.sectionTitle}>
-                Customer Information
-              </Text>
-
-              <Text style={styles.infoText}>
-                Name: {item.customerName || "-"}
-              </Text>
-
-              <Text style={styles.infoText}>
-                Student ID: {item.studentId || "-"}
-              </Text>
-
-              <Text style={styles.infoText}>
-                Phone: {item.phone || "-"}
-              </Text>
-
-              <Text style={styles.infoText}>
-                Email: {item.customerEmail || "-"}
-              </Text>
-
-              <View style={styles.divider} />
-
-              <Text style={styles.sectionTitle}>
-                Ordered Products
-              </Text>
-
-              {item.items?.map((product, index) => {
-                const subtotal =
-                  product.subtotal ??
-                  Number(product.price) *
-                    Number(product.quantity);
-
-                return (
-                  <View
-                    key={`${product.productId}-${index}`}
-                    style={styles.productRow}
-                  >
-                    <View style={styles.productDetails}>
-                      <Text style={styles.productName}>
-                        {product.name}
-                      </Text>
-
-                      {product.size ? (
-                        <Text style={styles.productInfo}>
-                          Size: {product.size}
-                        </Text>
-                      ) : null}
-
-                      <Text style={styles.productInfo}>
-                        RM {Number(product.price).toFixed(2)} ×{" "}
-                        {product.quantity}
-                      </Text>
-                    </View>
-
-                    <Text style={styles.subtotal}>
-                      RM {Number(subtotal).toFixed(2)}
-                    </Text>
-                  </View>
-                );
-              })}
-
-              <View style={styles.divider} />
-
-              <Text style={styles.infoText}>
-                Delivery: {item.deliveryMethod || "-"}
-              </Text>
-
-              <Text style={styles.infoText}>
-                Payment: {item.paymentMethod || "-"}
-              </Text>
-
-              <Text style={styles.total}>
-                Total: RM{" "}
-                {Number(item.totalAmount || 0).toFixed(2)}
-              </Text>
-
-              <View style={styles.buttonContainer}>
-                <TouchableOpacity
-                  style={[
-                    styles.statusButton,
-                    styles.approveButton,
-                    isUpdating && styles.disabledButton,
-                  ]}
-                  disabled={isUpdating}
-                  onPress={() =>
-                    confirmStatusUpdate(
-                      item.id,
-                      "Approved"
-                    )
-                  }
-                >
-                  <Text style={styles.buttonText}>
-                    Approve
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.statusButton,
-                    styles.completeButton,
-                    isUpdating && styles.disabledButton,
-                  ]}
-                  disabled={isUpdating}
-                  onPress={() =>
-                    confirmStatusUpdate(
-                      item.id,
-                      "Completed"
-                    )
-                  }
-                >
-                  <Text style={styles.buttonText}>
-                    Complete
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.statusButton,
-                    styles.rejectButton,
-                    isUpdating && styles.disabledButton,
-                  ]}
-                  disabled={isUpdating}
-                  onPress={() =>
-                    confirmStatusUpdate(
-                      item.id,
-                      "Rejected"
-                    )
-                  }
-                >
-                  <Text style={styles.buttonText}>
-                    Reject
-                  </Text>
-                </TouchableOpacity>
-              </View>
-
-              {isUpdating ? (
-                <Text style={styles.updatingText}>
-                  Updating order...
+          </TouchableOpacity>
+        ))}
+      </View>
+      {shown.length === 0 && <Text style={styles.emptyText}>No orders found.</Text>}
+      {shown.map((order) => {
+        const done = order.status === "Completed" || order.status === "Rejected";
+        return (
+          <View key={order.id} style={styles.card}>
+            <View style={styles.orderHeader}>
+              <View style={styles.productInfo}>
+                <Text style={styles.orderId}>{order.customerName}</Text>
+                <Text style={styles.date}>
+                  #{order.id.slice(0, 8)} · {order.createdAt?.toDate?.().toLocaleDateString() ?? ""}
                 </Text>
-              ) : null}
+              </View>
+              <View style={[styles.statusBadge, BADGES[order.status]]}>
+                <Text style={styles.statusText}>{order.status}</Text>
+              </View>
             </View>
-          );
-        }}
-      />
-    </SafeAreaView>
+            <Text style={styles.infoText}>{[order.studentId, order.phone, order.customerEmail].filter(Boolean).join(" · ")}</Text>
+            <Text style={styles.infoText}>{[order.deliveryMethod, order.paymentMethod].filter(Boolean).join(" · ")}</Text>
+            {!!order.notes && <Text style={styles.infoText}>Note: {order.notes}</Text>}
+            <View style={styles.divider} />
+            {(order.items ?? []).map((item: any, index: number) => (
+              <View key={index} style={styles.productRow}>
+                <Text style={styles.productInfo}>{item.quantity} × {item.name} ({item.size})</Text>
+                <Text style={styles.subtotal}>RM {(item.price * item.quantity).toFixed(2)}</Text>
+              </View>
+            ))}
+            <Text style={styles.total}>RM {Number(order.totalAmount ?? 0).toFixed(2)}</Text>
+            <View style={styles.actionRow}>
+              {order.archived ? (
+                actionButton("Restore", "arrow-undo-outline", styles.editButton, () =>
+                  confirm("Restore Order", "Move this order back to the main list?", () => change(order, { archived: false })))
+              ) : (
+                <>
+                  {order.status === "Pending" &&
+                    actionButton("Approve", "checkmark-outline", styles.approveButton, () =>
+                      confirm("Approve Order", "Accept this order?", () => change(order, { status: "Approved" })))}
+                  {order.status === "Approved" &&
+                    actionButton("Complete", "checkmark-done-outline", styles.completeButton, () =>
+                      confirm("Complete Order", "Has the student received it?", () => change(order, { status: "Completed" })))}
+                  {!done &&
+                    actionButton("Reject", "close-outline", styles.rejectButton, () =>
+                      confirm("Reject Order", "Reject and return the items to stock?", () => reject(order)))}
+                  {done &&
+                    actionButton("Delete", "trash-outline", styles.deleteButton, () =>
+                      confirm("Delete Order", "It will move to History.", () => change(order, { archived: true })))}
+                </>
+              )}
+            </View>
+          </View>
+        );
+      })}
+    </ScrollView>
   );
 }
