@@ -184,6 +184,105 @@ export default function AdminProductsScreen() {
     }
 
     
+
+    if (cleanDescription.length > 0 && cleanDescription.length > 300) {
+      showAlert(
+        "Description Too Long",
+        "Description cannot exceed 300 characters."
+      );
+
+      return false;
+    }
+
+    const numericPrice = Number(price);
+
+    if (
+      Number.isNaN(numericPrice) ||
+      numericPrice <= 0
+    ) {
+      showAlert(
+        "Invalid Price",
+        "Price must be greater than RM 0."
+      );
+
+      return false;
+    }
+
+    if (numericPrice > 100000) {
+      showAlert(
+        "Invalid Price",
+        "The entered price is too high."
+      );
+
+      return false;
+    }
+
+    const numericStock = Number(stock);
+
+    if (
+      Number.isNaN(numericStock) ||
+      numericStock < 0
+    ) {
+      showAlert(
+        "Invalid Stock",
+        "Stock cannot be negative."
+      );
+
+      return false;
+    }
+
+    if (!Number.isInteger(numericStock)) {
+      showAlert(
+        "Invalid Stock",
+        "Stock must be a whole number."
+      );
+
+      return false;
+    }
+
+    if (numericStock > 100000) {
+      showAlert(
+        "Invalid Stock",
+        "The entered stock quantity is too high."
+      );
+
+      return false;
+    }
+
+    const duplicateProduct = products.find(
+      (product) =>
+        product.id !== editingId &&
+        product.name.trim().toLowerCase() ===
+          cleanName.toLowerCase() &&
+        product.club.trim().toLowerCase() ===
+          cleanClub.toLowerCase()
+    );
+
+    if (duplicateProduct) {
+      showAlert(
+        "Duplicate Product",
+        "A product with the same name and club already exists."
+      );
+
+      return false;
+    }
+
+    return true;
+  }
+
+  async function pickProductImage() {
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        showAlert(
+          "Permission Required",
+          "Please allow ClubMart to access your photos."
+        );
+        return;
+      }
+
       const result =
         await ImagePicker.launchImageLibraryAsync({
           mediaTypes: ["images"],
